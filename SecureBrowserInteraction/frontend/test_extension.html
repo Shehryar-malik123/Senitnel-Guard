@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extension Test Page</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .phishing-url { background: #ffebee; }
+        .suspicious-url { background: #fff3e0; }
+        .legitimate-url { background: #e8f5e8; }
+    </style>
+</head>
+<body>
+    <h1>Chrome Extension Test Page</h1>
+    <p>This page tests the client-side phishing detection in the Sentinel Guard extension.</p>
+
+    <div class="test-section phishing-url">
+        <h3>🚨 High Risk Test URLs (should trigger red banner):</h3>
+        <ul>
+            <li><a href="http://192.168.1.1/login">IP Address Login</a></li>
+            <li><a href="http://bit.ly/abc123">Short URL</a></li>
+            <li><a href="http://verylongdomainnamewithlotsofcharacters.com/login">Very Long URL</a></li>
+            <li><a href="http://test@phishing.com">URL with @ symbol</a></li>
+        </ul>
+    </div>
+
+    <div class="test-section suspicious-url">
+        <h3>⚠️ Medium Risk Test URLs (should trigger orange banner):</h3>
+        <ul>
+            <li><a href="http://sub.domain.example.com">Subdomain URL</a></li>
+            <li><a href="http://test-domain.com">URL with dash</a></li>
+            <li><a href="http://medium-length-url.com/login">Medium length suspicious</a></li>
+        </ul>
+    </div>
+
+    <div class="test-section legitimate-url">
+        <h3>✅ Legitimate URLs (should not trigger banners):</h3>
+        <ul>
+            <li><a href="https://www.google.com">Google</a></li>
+            <li><a href="https://github.com">GitHub</a></li>
+            <li><a href="https://stackoverflow.com">Stack Overflow</a></li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h3>Manual Test</h3>
+        <p>Click the button below to manually test the detection on the current URL:</p>
+        <button onclick="testCurrentURL()">Test Current URL</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // Test function to manually check detection
+        function testCurrentURL() {
+            const url = window.location.href;
+            const result = detectPhishing(url);
+            document.getElementById('result').innerHTML =
+                `<p><strong>URL:</strong> ${url}</p><p><strong>Risk:</strong> ${result}</p>`;
+        }
+
+        // Extract features from URL (copied from contentScript.js for testing)
+        function extractFeatures(url) {
+            const result = {};
+            try {
+                const urlObj = new URL(url);
+                const hostname = urlObj.hostname;
+
+                const ipPattern = /\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/;
+                result["IP Address"] = ipPattern.test(hostname) ? "1" : "-1";
+
+                const length = url.length;
+                if (length < 54) result["URL Length"] = "-1";
+                else if (length <= 75) result["URL Length"] = "0";
+                else result["URL Length"] = "1";
+
+                const domainOnly = hostname.replace('www.', '');
+                result["Tiny URL"] = domainOnly.length < 7 ? "1" : "-1";
+
+                result["@ Symbol"] = url.includes('@') ? "1" : "-1";
+                result["Abnormal URL"] = hostname.includes('bit.ly') || hostname.includes('tinyurl') ? "1" : "-1";
+                result["HTTPS"] = url.startsWith('https://') ? "1" : "-1";
+
+                const dashPos = url.indexOf('-');
+                result["- Position"] = dashPos > 0 ? "1" : "-1";
+
+                const subdomainCount = hostname.split('.').length - 2;
+                result["Subdomain"] = subdomainCount > 0 ? "1" : "-1";
+
+                return result;
+            } catch (e) {
+                return { "URL Length": "1", "Abnormal URL": "1" };
+            }
+        }
+
+        // Simple prediction function
+        function predictPhishing(features) {
+            let score = 0;
+            if (features["IP Address"] === "1") score += 3;
+            if (features["@ Symbol"] === "1") score += 2;
+            if (features["Abnormal URL"] === "1") score += 2;
+            if (features["Tiny URL"] === "1") score += 1;
+            if (features["URL Length"] === "1") score += 1;
+            if (features["HTTPS"] === "-1") score += 1;
+            if (features["- Position"] === "1") score += 0.5;
+            if (features["Subdomain"] === "1") score += 0.5;
+
+            if (score >= 4) return 'phishing';
+            if (score >= 2) return 'suspicious';
+            return 'legitimate';
+        }
+
+        // Main detection function
+        function detectPhishing(url) {
+            const features = extractFeatures(url);
+            return predictPhishing(features);
+        }
+
+        // Auto-test on page load
+        window.addEventListener('load', () => {
+            const currentUrl = window.location.href;
+            const risk = detectPhishing(currentUrl);
+            console.log('Client-side detection result:', { url: currentUrl, risk: risk });
+        });
+    </script>
+</body>
+</html>

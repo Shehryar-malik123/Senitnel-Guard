@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Alerts - Sentinel Guard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/util.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+    {% include '_header.html' %}
+    <div class="main-wrapper">
+        {% include '_sidebar.html' %}
+
+        <div class="main-content">
+            <a href="{{ url_for('index') }}" class="back-button">← Back to Dashboard</a>
+            
+            <h1 class="page-title">🚨 Security Alerts</h1>
+            
+            <div class="alert-box">
+                <div class="alert-title">⚠️ CRITICAL: Ransomware Detected</div>
+                <div class="alert-time">2025-11-12 14:35:22</div>
+                <div class="alert-description">
+                    Ransomware.Locky detected in file 'ransomware.dll'. Immediate quarantine action taken. 
+                    Affected system: Workstation-05. Status: QUARANTINED
+                </div>
+            </div>
+
+            <div class="alert-box">
+                <div class="alert-title">⚠️ HIGH: Phishing Email Detected</div>
+                <div class="alert-time">2025-11-12 14:30:10</div>
+                <div class="alert-description">
+                    Email from security@bank.com with subject "Verify Your Account" flagged as phishing attempt. 
+                    Risk Score: 0.92. Action: Email moved to spam folder.
+                </div>
+            </div>
+
+            <div class="alert-box">
+                <div class="alert-title">⚠️ HIGH: Malicious URL Blocked</div>
+                <div class="alert-time">2025-11-12 14:28:15</div>
+                <div class="alert-description">
+                    URL 'https://bank-security-verify.tk/login' blocked. This is a known phishing domain. 
+                    Risk Score: 0.96. Browser access prevented.
+                </div>
+            </div>
+
+            <div class="alert-box warning">
+                <div class="alert-title">⚠️ MEDIUM: Suspicious Activity</div>
+                <div class="alert-time">2025-11-12 14:18:45</div>
+                <div class="alert-description">
+                    Unusual network traffic detected from IP 192.168.1.50. Multiple failed login attempts detected. 
+                    Recommendation: Review recent access logs and consider password reset.
+                </div>
+            </div>
+
+            <div class="alert-box">
+                <div class="alert-title">⚠️ HIGH: Trojan Detected</div>
+                <div class="alert-time">2025-11-12 14:10:33</div>
+                <div class="alert-description">
+                    Trojan.Generic detected in 'document.exe'. This file contains malicious code capable of stealing data. 
+                    Status: QUARANTINED and scheduled for removal.
+                </div>
+            </div>
+
+            <div class="alert-box warning">
+                <div class="alert-title">⚠️ MEDIUM: Potentially Unwanted Program</div>
+                <div class="alert-time">2025-11-12 14:03:55</div>
+                <div class="alert-description">
+                    Potentially Unwanted Program detected in installation file 'setup.msi'. This program may bundle 
+                    adware or browser hijackers. Recommendation: Do not proceed with installation.
+                </div>
+            </div>
+
+            <div class="alert-box">
+                <div class="alert-title">⚠️ HIGH: Cryptominer Detected</div>
+                <div class="alert-time">2025-11-12 13:58:22</div>
+                <div class="alert-description">
+                    Cryptominer malware detected in 'cryptominer.exe'. This program uses system resources to mine cryptocurrency. 
+                    Status: Process terminated and file quarantined.
+                </div>
+            </div>
+
+            <div class="alert-box info">
+                <div class="alert-title">ℹ️ INFO: Threat Definition Update</div>
+                <div class="alert-time">2025-11-12 13:45:10</div>
+                <div class="alert-description">
+                    Threat definitions updated successfully. 2,456 new threats added to detection database. 
+                    Detection engine optimized for 15% faster scanning.
+                </div>
+            </div>
+
+            <div class="alert-box">
+                <div class="alert-title">⚠️ HIGH: Trojan Downloader</div>
+                <div class="alert-time">2025-11-12 13:32:40</div>
+                <div class="alert-description">
+                    Trojan.Downloader detected in batch script 'trojan.bat'. This malware can download additional threats. 
+                    Quarantine initiated and scheduled for deletion.
+                </div>
+            </div>
+
+            <div class="alert-box warning">
+                <div class="alert-title">⚠️ MEDIUM: Suspicious URL in Email</div>
+                <div class="alert-time">2025-11-12 13:20:15</div>
+                <div class="alert-description">
+                    Email contains shortened URL that redirects to 'fake-amazon-returns.click'. This appears to be a phishing link. 
+                    Email moved to quarantine for review.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+</body>
+</html>

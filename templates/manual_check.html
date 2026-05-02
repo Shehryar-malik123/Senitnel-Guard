@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Manual Check - Sentinel Guard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/util.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/main.css') }}">
+    {% if session.get('user_id') %}
+    <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+    {% endif %}
+</head>
+<body>
+    {% include '_header.html' %}
+    <div class="main-wrapper">
+        {% include '_sidebar.html' %}
+        <div class="main-content">
+            <a href="{{ url_for('index') }}" class="back-button">← Back to Dashboard</a>
+            <h1 class="page-title">🔍 Sentinel Guard</h1>
+            <div class="table-container" style="max-width: 800px; margin: 0 auto;">
+                <h3 style="color: white; margin-bottom: 20px;">Manual Threat Detection</h3>
+                <form action="/manual_check" method="post">
+                    <div style="margin-bottom: 20px;">
+                        <label for="manualInput" style="color: #dbe5ff; font-weight: 600; margin-bottom: 10px; display: block;">Paste text or URL to analyze</label>
+                        <textarea class="form-control" id="manualInput" name="manualInput" rows="6" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(125,149,230,0.3); color: #fff; border-radius: 8px; padding: 15px;"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-gradient" style="width: 100%; padding: 12px; font-size: 16px; font-weight: 600;">
+                        <i class="fa fa-search"></i> Check for Threats
+                    </button>
+                </form>
+                <!-- Real-time result display -->
+                <div id="realtime-result" style="margin-top: 20px; padding: 20px; border-radius: 8px; display: none;">
+                    <!-- Real-time results will be inserted here -->
+                </div>
+
+                {% if phishing_prob is not none %}
+                <div style="margin-top: 20px; padding: 20px; background: {% if phishing_prob > 0.5 %}rgba(255,102,102,0.2){% else %}rgba(0,255,0,0.2){% endif %}; border: 1px solid {% if phishing_prob > 0.5 %}rgba(255,102,102,0.3){% else %}rgba(0,255,0,0.3){% endif %}; border-radius: 8px;">
+                    <h4 style="color: #fff; margin-bottom: 10px;">Detection Result</h4>
+                    <p style="color: #dbe5ff; margin-bottom: 5px;"><strong>Status:</strong> <span class="{% if phishing_prob > 0.5 %}status-danger{% else %}status-safe{% endif %}">{% if phishing_prob > 0.5 %}PHISHING DETECTED{% else %}SAFE{% endif %}</span></p>
+                    <p style="color: #dbe5ff;"><strong>Risk Score:</strong> {{ "%.2f"|format(phishing_prob) }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+
+    {% if session.get('user_id') %}
+    <script>
+        let realtimeSocket = null;
+        let isAnalyzing = false;
+
+        // Initialize Socket.IO for real-time analysis
+        if (typeof io !== 'undefined') {
+            realtimeSocket = io();
+
+            realtimeSocket.on('connect', function() {
+                console.log('Connected to real-time analysis service');
+                updateConnectionStatus(true);
+            });
+
+            realtimeSocket.on('disconnect', function() {
+                console.log('Disconnected from real-time analysis service');
+                updateConnectionStatus(false);
+            });
+
+            realtimeSocket.on('threat_analysis_result', function(data) {
+                handleRealtimeResult(data);
+            });
+        }
+
+        function updateConnectionStatus(connected) {
+            const statusIndicator = document.getElementById('realtime-status');
+            if (statusIndicator) {
+                statusIndicator.className = connected ? 'text-success' : 'text-danger';
+                statusIndicator.innerHTML = connected ?
+                    '<i class="fa fa-circle"></i> Real-time: Connected' :
+                    '<i class="fa fa-circle-o"></i> Real-time: Disconnected';
+            }
+        }
+
+        function handleRealtimeResult(data) {
+            if (data.type === 'error') {
+                showAlert('Error: ' + data.data.error, 'danger');
+                return;
+            }
+
+            const result = data.data;
+            const resultDiv = document.getElementById('realtime-result');
+
+            if (resultDiv) {
+                const isPhishing = result.prediction === 'Phishing';
+                resultDiv.className = `alert ${isPhishing ? 'alert-danger' : 'alert-success'}`;
+                resultDiv.innerHTML = `
+                    <h5><i class="fa fa-${isPhishing ? 'exclamation-triangle' : 'check-circle'}"></i>
+                        ${result.prediction} Detected</h5>
+                    <p><strong>Input:</strong> ${result.input}</p>
+                    <p><strong>Type:</strong> ${result.input_type}</p>
+                    <p><strong>Confidence:</strong> ${(result.confidence * 100).toFixed(1)}%</p>
+                    <p><strong>Risk Score:</strong> ${(result.risk_score * 100).toFixed(1)}%</p>
+                    <p><strong>Analysis Time:</strong> ${result.analysis_time ? (result.analysis_time * 1000).toFixed(0) + 'ms' : 'N/A'}</p>
+                    <small class="text-muted">Real-time analysis completed at ${new Date(result.timestamp).toLocaleString()}</small>
+                `;
+                resultDiv.style.display = 'block';
+            }
+
+            isAnalyzing = false;
+            updateAnalyzeButton();
+        }
+
+        function performRealtimeAnalysis(inputText) {
+            if (!realtimeSocket || !realtimeSocket.connected) {
+                // Fallback to regular form submission
+                return false;
+            }
+
+            // Determine input type
+            const isEmail = inputText.includes('@') && inputText.includes('.');
+            const inputType = isEmail ? 'email' : 'url';
+
+            // Send real-time analysis request
+            realtimeSocket.emit('analyze_threat', {
+                input: inputText,
+                type: inputType
+            });
+
+            isAnalyzing = true;
+            updateAnalyzeButton();
+
+            // Show analyzing indicator
+            const resultDiv = document.getElementById('realtime-result');
+            if (resultDiv) {
+                resultDiv.className = 'alert alert-info';
+                resultDiv.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Analyzing in real-time...';
+                resultDiv.style.display = 'block';
+            }
+
+            return true; // Prevent form submission
+        }
+
+        function updateAnalyzeButton() {
+            const button = document.querySelector('button[type="submit"]');
+            if (button) {
+                button.disabled = isAnalyzing;
+                button.innerHTML = isAnalyzing ?
+                    '<i class="fa fa-spinner fa-spin"></i> Analyzing...' :
+                    '<i class="fa fa-search"></i> Check for Threats';
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="close" data-dismiss="alert">
+                    <span>&times;</span>
+                </button>
+            `;
+
+            const container = document.querySelector('.table-container');
+            container.insertBefore(alertDiv, container.firstChild);
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    $(alertDiv).alert('close');
+                }
+            }, 5000);
+        }
+
+        // Override form submission for real-time analysis
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    const inputText = document.getElementById('manualInput').value.trim();
+
+                    if (inputText && performRealtimeAnalysis(inputText)) {
+                        e.preventDefault(); // Prevent form submission if real-time analysis is used
+                    }
+                });
+            }
+
+            // Add connection status indicator
+            const header = document.querySelector('.page-title');
+            if (header && realtimeSocket) {
+                const statusDiv = document.createElement('div');
+                statusDiv.id = 'realtime-status';
+                statusDiv.className = 'text-muted mt-2';
+                statusDiv.style.fontSize = '14px';
+                header.appendChild(statusDiv);
+                updateConnectionStatus(realtimeSocket.connected);
+            }
+        });
+    </script>
+    {% endif %}
+</body>
+</html>

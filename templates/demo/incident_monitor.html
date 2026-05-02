@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Incident Monitoring Demo - Sentinel Guard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/util.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/main.css') }}">
+    <style>
+        .demo-container {
+            max-width: 1400px;
+            margin-left: 0;
+            padding: 20px;
+            flex: 1;
+        }
+        .demo-header {
+            background: var(--primary-gradient, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            text-align: center;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            color: #ffffff !important;
+        }
+        .stats-card * {
+            color: #ffffff !important;
+        }
+        .stats-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        .stats-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff !important;
+            margin: 0 auto 15px;
+            font-size: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .stats-card:hover .stats-icon {
+            background: rgba(255, 255, 255, 0.35);
+            transform: scale(1.1);
+        }
+        .stats-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #ffffff !important;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .stats-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.95) !important;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        .incident-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+            color: #ffffff !important;
+        }
+        .incident-card * {
+            color: #ffffff !important;
+        }
+        .incident-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        .playbooks-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: #ffffff !important;
+        }
+        .playbooks-display * {
+            color: #ffffff !important;
+        }
+        .playbook-item {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+            color: #ffffff !important;
+        }
+        .playbook-item * {
+            color: #ffffff !important;
+        }
+        .suppression-rules {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: #ffffff !important;
+        }
+        .suppression-rules * {
+            color: #ffffff !important;
+        }
+        .incidents-table {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            color: #ffffff !important;
+        }
+        .incidents-table * {
+            color: #ffffff !important;
+        }
+        .incident-row {
+            border-bottom: 1px solid #dee2e6;
+            transition: background-color 0.2s;
+        }
+        .incident-row:hover {
+            background-color: #f8f9fa;
+        }
+        .severity-critical { color: #dc3545; font-weight: bold; }
+        .severity-high { color: #fd7e14; font-weight: bold; }
+        .severity-medium { color: #ffc107; font-weight: bold; }
+        .status-active { color: #dc3545; }
+        .status-resolved { color: #28a745; }
+        .timeline-event {
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        .btn-demo {
+            background: var(--primary-gradient, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-demo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .btn-secondary-demo {
+            background: #6c757d;
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary-demo:hover {
+            background: #545b62;
+            transform: translateY(-1px);
+        }
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff !important;
+            transition: all 0.3s ease;
+        }
+        .stats-card * {
+            color: #ffffff !important;
+        }
+        .stats-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        .stats-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #ffffff !important;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .stats-label {
+            color: rgba(255, 255, 255, 0.95) !important;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+    <div class="main-wrapper">
+        {% include '_sidebar.html' %}
+        <div class="page-container">
+        <div class="page-header">
+            <h1><i class="fa fa-exclamation-triangle"></i> Security Incident Monitoring Demo</h1>
+            <p>Real-time incident tracking, automated response playbooks, and suppression rules</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <div class="dashboard-card-icon primary">
+                    <i class="fa fa-exclamation-triangle"></i>
+                </div>
+                <h3 id="total-incidents">0</h3>
+                <p>Total Incidents</p>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="dashboard-card-icon primary">
+                    <i class="fa fa-clock-o"></i>
+                </div>
+                <h3 id="active-incidents">0</h3>
+                <p>Active Incidents</p>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="dashboard-card-icon primary">
+                    <i class="fa fa-shield"></i>
+                </div>
+                <h3 id="suppression-rules">0</h3>
+                <p>Suppression Rules</p>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="dashboard-card-icon primary">
+                    <i class="fa fa-book"></i>
+                </div>
+                <h3 id="response-playbooks">0</h3>
+                <p>Response Playbooks</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="playbooks-display">
+                    <h5><i class="fas fa-book"></i> Automated Response Playbooks</h5>
+                    <div id="playbooks-list">
+                        <div class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <p>Loading playbooks...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="suppression-rules">
+                    <h5><i class="fa fa-shield"></i> Incident Suppression Rules</h5>
+                    <div id="suppression-list">
+                        <div class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <p>Loading suppression rules...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="content-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5><i class="fas fa-list"></i> Recent Incidents</h5>
+                        <button id="refresh-incidents" class="btn btn-secondary-demo">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+
+                    <div class="incidents-table">
+                        <div id="incidents-list">
+                            <div class="text-center p-4">
+                                <div class="spinner-border" role="status">
+                                    <span class="sr-only">Loading...</span>
+                                </div>
+                                <p>Loading incidents...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <h5><i class="fa fa-clock-o"></i> Activity Timeline (Last Hour)</h5>
+                    <div id="timeline-container">
+                        <div class="text-center p-3">
+                            <div class="spinner-border" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <p>Loading timeline...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <button id="clear-demo-data" class="btn btn-warning mr-2">
+                <i class="fa fa-trash"></i> Clear Demo Data
+            </button>
+            <a href="{{ url_for('demo_policy_engine') }}" class="btn btn-secondary">
+                <i class="fa fa-arrow-left"></i> Previous: Policy Engine Demo
+            </a>
+            <a href="{{ url_for('demo_system_overview') }}" class="btn btn-primary">
+                <i class="fa fa-home"></i> System Overview
+            </a>
+        </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // Load initial data
+            loadSystemStats();
+            loadIncidents();
+            loadPlaybooks();
+            loadSuppressionRules();
+
+            // Set up refresh button
+            $('#refresh-incidents').on('click', function() {
+                loadIncidents();
+                loadSystemStats();
+            });
+
+            // Set up clear data button
+            $('#clear-demo-data').on('click', function() {
+                if (confirm('Are you sure you want to clear all demo incident data?')) {
+                    clearDemoData();
+                }
+            });
+
+            // Auto-refresh every 5 seconds
+            setInterval(function() {
+                loadIncidents();
+                loadSystemStats();
+            }, 5000);
+
+            function loadSystemStats() {
+                $.get('/api/demo/system-stats')
+                    .done(function(data) {
+                        if (data.success) {
+                            $('#total-incidents').text(data.incident_monitoring.total_incidents);
+                            $('#active-incidents').text(data.incident_monitoring.active_incidents);
+                            $('#suppression-rules').text(data.incident_monitoring.suppression_rules);
+                            $('#response-playbooks').text(data.incident_monitoring.response_playbooks);
+                        }
+                    })
+                    .fail(function() {
+                        console.error('Failed to load system stats');
+                    });
+            }
+
+            function loadIncidents() {
+                $.get('/api/demo/incidents')
+                    .done(function(data) {
+                        if (data.success) {
+                            displayIncidents(data.incidents);
+                        } else {
+                            $('#incidents-list').html('<div class="p-3 text-center text-danger">Error loading incidents</div>');
+                        }
+                    })
+                    .fail(function() {
+                        $('#incidents-list').html('<div class="p-3 text-center text-danger">Failed to load incidents</div>');
+                    });
+            }
+
+            function displayIncidents(incidents) {
+                if (incidents.length === 0) {
+                    $('#incidents-list').html('<div class="p-4 text-center text-muted">No incidents found. Try the Policy Engine demo to create some incidents.</div>');
+                    return;
+                }
+
+                let html = `
+                    <table class="table table-hover mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Severity</th>
+                                <th>URL</th>
+                                <th>Threat Score</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                incidents.forEach(function(incident) {
+                    const severityClass = `severity-${incident.severity.toLowerCase()}`;
+                    const statusClass = `status-${incident.status.toLowerCase()}`;
+
+                    const timestamp = new Date(incident.timestamp).toLocaleTimeString();
+
+                    html += `
+                        <tr class="incident-row">
+                            <td><code>${incident.id}</code></td>
+                            <td><span class="${severityClass}">${incident.severity}</span></td>
+                            <td><small>${incident.url.substring(0, 30)}${incident.url.length > 30 ? '...' : ''}</small></td>
+                            <td>${incident.threat_score}</td>
+                            <td><small>${timestamp}</small></td>
+                            <td><span class="${statusClass}">${incident.status}</span></td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table>';
+                $('#incidents-list').html(html);
+            }
+
+            function loadPlaybooks() {
+                // This would come from the backend, but for demo we'll show static content
+                const playbooks = [
+                    {
+                        name: 'CRITICAL',
+                        description: 'Critical Threat Response',
+                        steps: [
+                            'Block source IP address',
+                            'Alert security team immediately',
+                            'Terminate all user sessions',
+                            'Enable enhanced monitoring',
+                            'Collect forensic data'
+                        ]
+                    },
+                    {
+                        name: 'HIGH',
+                        description: 'High Threat Response',
+                        steps: [
+                            'Notify affected user',
+                            'Log detailed incident information',
+                            'Monitor user activity',
+                            'Require additional verification'
+                        ]
+                    },
+                    {
+                        name: 'MEDIUM',
+                        description: 'Medium Threat Response',
+                        steps: [
+                            'Display warning to user',
+                            'Log the security event',
+                            'Temporarily increase monitoring'
+                        ]
+                    }
+                ];
+
+                let html = '';
+                playbooks.forEach(function(playbook) {
+                    const severityColor = playbook.name === 'CRITICAL' ? 'danger' :
+                                        playbook.name === 'HIGH' ? 'warning' : 'info';
+
+                    html += `
+                        <div class="playbook-item">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="mb-0">
+                                    <span class="badge badge-${severityColor}">${playbook.name}</span>
+                                    ${playbook.description}
+                                </h6>
+                                <small class="text-muted">${playbook.steps.length} steps</small>
+                            </div>
+                            <ul class="mb-0 small">
+                    `;
+
+                    playbook.steps.forEach(function(step) {
+                        html += `<li>${step}</li>`;
+                    });
+
+                    html += `
+                            </ul>
+                        </div>
+                    `;
+                });
+
+                $('#playbooks-list').html(html);
+            }
+
+            function loadSuppressionRules() {
+                // This would come from the backend, but for demo we'll show static content
+                const suppressionRules = [
+                    {
+                        name: 'Duplicate URL Scans',
+                        condition: 'url_pattern',
+                        time_window: 300,
+                        max_occurrences: 3
+                    },
+                    {
+                        name: 'Low Threat Noise',
+                        condition: 'threat_score < 30',
+                        time_window: 3600,
+                        max_occurrences: 10
+                    }
+                ];
+
+                let html = '';
+                suppressionRules.forEach(function(rule) {
+                    html += `
+                        <div class="playbook-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong>${rule.name}</strong>
+                                    <br>
+                                    <small class="text-muted">
+                                        Condition: ${rule.condition} |
+                                        Window: ${rule.time_window}s |
+                                        Max: ${rule.max_occurrences}
+                                    </small>
+                                </div>
+                                <span class="badge badge-success">Active</span>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                $('#suppression-list').html(html);
+            }
+
+            function clearDemoData() {
+                $.ajax({
+                    url: '/api/demo/clear-demo-data',
+                    method: 'POST',
+                    success: function(data) {
+                        if (data.success) {
+                            alert('Demo data cleared successfully!');
+                            loadIncidents();
+                            loadSystemStats();
+                        } else {
+                            alert('Error clearing demo data: ' + data.error);
+                        }
+                    },
+                    error: function() {
+                        alert('Failed to clear demo data');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

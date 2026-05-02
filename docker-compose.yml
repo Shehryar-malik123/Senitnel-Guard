@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "5002:5002"
+    environment:
+      - SECRET_KEY=your-super-secret-key-here
+      - FIREBASE_CRED_PATH=/app/fyp-project10-firebase-adminsdk-fbsvc-d72c21f586.json
+    volumes:
+      - ./fyp-project10-firebase-adminsdk-fbsvc-d72c21f586.json:/app/fyp-project10-firebase-adminsdk-fbsvc-d72c21f586.json:ro
+    restart: unless-stopped</content>
+<parameter name="filePath">d:\FYP_P1_mids\P1_Demo\docker-compose.yml

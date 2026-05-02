@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Two-Factor Verification</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body style="background: linear-gradient(to left, #7d95e6, #0c1858); display:flex; align-items:center; justify-content:center; min-height:100vh;">
+<div style="background: rgba(12,24,88,0.95); color:#fff; padding:28px; border-radius:10px; width:360px;">
+    <h4 style="margin-bottom:12px;">Two-Factor Authentication</h4>
+    <p style="color:#dbe5ff; font-size:14px;">A verification code was sent to <strong>{{ pending_user }}</strong>. Enter it below to complete login.</p>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' if category == 'success' else 'info' }}" style="margin-bottom: 15px; padding: 12px; border-radius: 6px; background: {{ 'rgba(220, 53, 69, 0.2)' if category == 'danger' else 'rgba(40, 167, 69, 0.2)' if category == 'success' else 'rgba(23, 162, 184, 0.2)' }}; border: 1px solid {{ '#dc3545' if category == 'danger' else '#28a745' if category == 'success' else '#17a2b8' }}; color: #ffffff;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div id="alertContainer"></div>
+
+    <form id="twoFactorForm" method="post">
+        <div class="form-group">
+            <label for="code">Verification Code</label>
+            <input id="code" name="code" class="form-control" placeholder="Enter the 6-digit code" required />
+        </div>
+        <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary">Verify</button>
+            <button type="button" id="resendBtn" class="btn btn-outline-light">Resend Code</button>
+        </div>
+    </form>
+    {% if debug_mode or (pending_record and not pending_record.get('sent_via_smtp')) %}
+        <div style="margin-top:12px; padding:10px; background: rgba(255,255,255,0.04); border-radius:6px; font-size:14px; color:#ffd;">
+            <strong>Debug / fallback code:</strong>
+            <div style="margin-top:6px; font-family:monospace; font-size:18px; font-weight: bold; letter-spacing: 2px;">{{ pending_record.code if pending_record and pending_record.code else 'N/A' }}</div>
+            <div style="margin-top:6px; color:#dbe5ff; font-size:12px;">This is shown because email delivery failed or the app is in debug mode.</div>
+        </div>
+    {% elif pending_record and pending_record.code %}
+        <!-- Always show code in development/debug scenarios -->
+        <div style="margin-top:12px; padding:10px; background: rgba(255,255,255,0.04); border-radius:6px; font-size:14px; color:#ffd;">
+            <strong>Your verification code:</strong>
+            <div style="margin-top:6px; font-family:monospace; font-size:18px; font-weight: bold; letter-spacing: 2px;">{{ pending_record.code }}</div>
+            <div style="margin-top:6px; color:#dbe5ff; font-size:12px;">Check your email or server console for this code.</div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function showAlert(msg, type='danger'){
+    const c = document.getElementById('alertContainer');
+    if (!c) return;
+    const bgColor = type === 'danger' ? 'rgba(220, 53, 69, 0.2)' : type === 'success' ? 'rgba(40, 167, 69, 0.2)' : 'rgba(23, 162, 184, 0.2)';
+    const borderColor = type === 'danger' ? '#dc3545' : type === 'success' ? '#28a745' : '#17a2b8';
+    c.innerHTML = `<div class="alert alert-${type}" style="padding: 12px; border-radius: 6px; background: ${bgColor}; border: 1px solid ${borderColor}; color: #ffffff; margin-bottom: 15px;">${msg}</div>`;
+    // Auto-hide after 5 seconds
+    setTimeout(() => { c.innerHTML = ''; }, 5000);
+}
+
+// Show any existing alerts on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if there are flash messages (they're already displayed above)
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+        setTimeout(() => {
+            alert.style.transition = 'opacity 0.5s';
+            alert.style.opacity = '0';
+            setTimeout(() => alert.remove(), 500);
+        }, 5000);
+    });
+});
+
+document.getElementById('twoFactorForm').addEventListener('submit', function(e){
+    const codeInput = document.getElementById('code');
+    const code = codeInput.value.trim();
+    
+    // Validate code format
+    if (!code || code.length !== 6 || !/^\d+$/.test(code)) {
+        e.preventDefault();
+        showAlert('Please enter a valid 6-digit code', 'danger');
+        codeInput.focus();
+        return false;
+    }
+    
+    // Let the form POST to server
+    return true;
+});
+
+document.getElementById('resendBtn').addEventListener('click', async function(){
+    const btn = this;
+    const originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Sending...';
+    
+    try{
+        const resp = await fetch('/resend-2fa', {method: 'POST', headers: {'Content-Type': 'application/json'}});
+        const data = await resp.json();
+        if (resp.ok && data.status === 'success') {
+            showAlert('Code resent successfully! Check your email (or server console/logs).', 'success');
+        } else {
+            showAlert(data.message || 'Unable to resend code. Please try again.', 'danger');
+        }
+    } catch (e){
+        showAlert('Network error while resending code. Please check your connection.', 'danger');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+    }
+});
+</script>
+</body>
+</html>

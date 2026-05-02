@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Sentinel Guard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icons/favicon.ico') }}" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hamburgers@1.1.3/dist/hamburgers.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/util.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/main.css') }}">
+    {% if enable_sockets %}
+    <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+    {% endif %}
+</head>
+<body>
+    {% include '_header.html' %}
+
+    <div class="main-wrapper">
+        <!-- SIDEBAR -->
+        {% include '_sidebar.html' %}
+        <div class="page-container">
+            <div class="page-header">
+                <h1><i class="fa fa-shield"></i> Sentinel Guard Dashboard</h1>
+                <p>Unified AI-powered threat detection and security monitoring platform</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <a href="{{ url_for('email_logs') }}" class="dashboard-card">
+                    <div class="dashboard-card-icon primary">
+                        <i class="fa fa-envelope"></i>
+                    </div>
+                    <h3>Email Detection</h3>
+                    <p>Analyze and detect threats in email communications</p>
+                </a>
+
+                <a href="{{ url_for('url_logs') }}" class="dashboard-card">
+                    <div class="dashboard-card-icon accent">
+                        <i class="fa fa-link"></i>
+                    </div>
+                    <h3>URL Analysis</h3>
+                    <p>Real-time URL scanning and threat assessment</p>
+                </a>
+
+                <a href="{{ url_for('malware_check') }}" class="dashboard-card">
+                    <div class="dashboard-card-icon warning">
+                        <i class="fa fa-bug"></i>
+                    </div>
+                    <h3>Malware Detection</h3>
+                    <p>Advanced malware analysis and quarantine</p>
+                </a>
+
+                <a href="{{ url_for('alerts') }}" class="dashboard-card">
+                    <div class="dashboard-card-icon warning">
+                        <i class="fa fa-bell"></i>
+                    </div>
+                    <h3>Security Alerts</h3>
+                    <p>Real-time threat notifications and responses</p>
+                </a>
+
+                <a href="{{ url_for('metadata_logs') }}" class="dashboard-card">
+                    <div class="dashboard-card-icon success">
+                        <i class="fa fa-line-chart"></i>
+                    </div>
+                    <h3>Deep Layer Analysis</h3>
+                    <p>Advanced metadata and behavioral analysis</p>
+                </a>
+
+                <a href="{{ url_for('manual_check') }}" class="dashboard-card">
+                    <div class="dashboard-card-icon accent">
+                        <i class="fa fa-search"></i>
+                    </div>
+                    <h3>Sentinel Guard</h3>
+                    <p>Manual threat analysis and AI scanning</p>
+                </a>
+
+                <a href="{{ url_for('demo_policy_engine') }}" class="dashboard-card">
+                    <div class="dashboard-card-icon primary">
+                        <i class="fa fa-shield"></i>
+                    </div>
+                    <h3>Policy Engine Demo</h3>
+                    <p>Interactive policy enforcement testing</p>
+                </a>
+
+                <a href="{{ url_for('demo_incident_monitor') }}" class="dashboard-card">
+                    <div class="dashboard-card-icon warning">
+                        <i class="fa fa-exclamation-triangle"></i>
+                    </div>
+                    <h3>Incident Monitor Demo</h3>
+                    <p>Real-time incident tracking and response</p>
+                </a>
+            </div>
+
+            <div class="content-card">
+                <h4><i class="fa fa-globe"></i> Live Traffic Monitor</h4>
+                <p class="text-muted mb-3">Real-time network traffic analysis and monitoring</p>
+                    <div id="live-traffic">
+                        <table>
+                            <colgroup>
+                                <col style="width: 60%;">
+                                <col style="width: 20%;">
+                                <col style="width: 10%;">
+                                <col style="width: 10%;">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>URL</th>
+                                    <th>Time Stamp</th>
+                                    <th>Status Code</th>
+                                    <th>Response Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="live-traffic-body">
+                                <tr>
+                                    <td colspan="4">Loading live traffic...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            <div class="content-card">
+                <!-- Enhanced Unified Logs System -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h2 class="mb-0">
+                                <i class="fa fa-shield text-primary mr-2"></i>
+                                Unified Security Logs
+                            </h2>
+                            <small class="text-muted">Real-time AI-powered threat detection and monitoring</small>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="ai-status mr-3">
+                                <i class="fa fa-cog text-info mr-1"></i>
+                                <span class="text-info">AI Active</span>
+                            </div>
+                            <div class="connection-status mr-3">
+                                <span class="status-indicator" id="realtime-status"></span>
+                                <span id="realtime-status-text">Real-time Active</span>
+                            </div>
+                            <div class="activity-indicator mr-3">
+                                <i class="fa fa-circle text-success blink mr-1"></i>
+                                <small class="text-muted" id="activity-text">Monitoring active</small>
+                            </div>
+                            <button class="btn btn-outline-light btn-sm" id="refresh-logs">
+                                <i class="fa fa-refresh"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Enhanced Filters -->
+                    <div class="enhanced-filters mb-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="filter-types d-flex flex-wrap">
+                                    <label class="type-pill active" data-type="all">
+                                        <input type="radio" name="log-type" value="all" checked>
+                                        <span class="pill-label">All Logs <span id="badge-all" class="filter-badge">0</span></span>
+                                    </label>
+                                    <label class="type-pill" data-type="url">
+                                        <input type="radio" name="log-type" value="url">
+                                        <span class="pill-label">URL Analysis <span id="badge-url" class="filter-badge">0</span></span>
+                                    </label>
+                                    <label class="type-pill" data-type="email">
+                                        <input type="radio" name="log-type" value="email">
+                                        <span class="pill-label">Email Analysis <span id="badge-email" class="filter-badge">0</span></span>
+                                    </label>
+                                    <label class="type-pill" data-type="malware">
+                                        <input type="radio" name="log-type" value="malware">
+                                        <span class="pill-label">Malware Check <span id="badge-malware" class="filter-badge">0</span></span>
+                                    </label>
+                                    <label class="type-pill" data-type="manual">
+                                        <input type="radio" name="log-type" value="manual">
+                                        <span class="pill-label">Manual Check <span id="badge-manual" class="filter-badge">0</span></span>
+                                    </label>
+                                    <label class="type-pill" data-type="deep">
+                                        <input type="radio" name="log-type" value="deep">
+                                        <span class="pill-label">Deep Layer <span id="badge-deep" class="filter-badge">0</span></span>
+                                    </label>
+                                    <label class="type-pill" data-type="extension">
+                                        <input type="radio" name="log-type" value="extension">
+                                        <span class="pill-label">Extension <span id="badge-extension" class="filter-badge">0</span></span>
+                                    </label>
+                                    <label class="type-pill" data-type="policy">
+                                        <input type="radio" name="log-type" value="policy">
+                                        <span class="pill-label">Policy <span id="badge-policy" class="filter-badge">0</span></span>
+                                    </label>
+                                    <label class="type-pill" data-type="incident">
+                                        <input type="radio" name="log-type" value="incident">
+                                        <span class="pill-label">Incident <span id="badge-incident" class="filter-badge">0</span></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-end justify-content-end flex-wrap gap-2">
+                                    <div class="date-group">
+                                        <label class="small text-muted d-block mb-1">From</label>
+                                        <input type="datetime-local" id="filterFrom" class="form-control form-control-sm" style="min-width: 180px;">
+                                    </div>
+                                    <div class="date-group">
+                                        <label class="small text-muted d-block mb-1">To</label>
+                                        <input type="datetime-local" id="filterTo" class="form-control form-control-sm" style="min-width: 180px;">
+                                    </div>
+                                    <div class="d-flex gap-2" style="margin-top: 20px;">
+                                        <button class="btn btn-gradient btn-sm" id="applyFiltersBtn">
+                                            <i class="fa fa-filter mr-1"></i> Apply
+                                        </button>
+                                        <button class="btn btn-outline-light btn-sm" id="clearFiltersBtn">
+                                            <i class="fa fa-eraser"></i> Clear
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Cards -->
+                    <div class="stats-grid mb-4">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fa fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="stat-critical">0</div>
+                                <div class="stat-label">Critical Threats</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fa fa-exclamation-circle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="stat-warnings">0</div>
+                                <div class="stat-label">Warnings</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fa fa-shield"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="stat-safe">0</div>
+                                <div class="stat-label">Safe Items</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fa fa-ban"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="stat-blocked">0</div>
+                                <div class="stat-label">Blocked Items</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fa fa-clock-o"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="stat-total">0</div>
+                                <div class="stat-label">Total Logs</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fa fa-bolt"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="stat-realtime">0</div>
+                                <div class="stat-label">Real-time Updates</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Unified Logs Table -->
+                    <div class="logs-container">
+                        <div id="filters-spinner" class="filters-spinner" style="display:none;">
+                            <span class="css-fallback-spinner" aria-hidden="true"></span>
+                            <span class="ml-2">Loading filtered results...</span>
+                        </div>
+
+                        <table id="unified-logs-table" class="unified-logs-table">
+                        <thead>
+                            <tr>
+                                    <th style="width: 12%;">Timestamp</th>
+                                    <th style="width: 8%;">Type</th>
+                                    <th style="width: 8%;">Category</th>
+                                    <th style="width: 30%;">Source/Details</th>
+                                    <th style="width: 8%;">Risk Level</th>
+                                    <th style="width: 10%;">AI Analysis</th>
+                                    <th style="width: 8%;">Module</th>
+                                    <th style="width: 8%;">Threat Score</th>
+                                    <th style="width: 8%;">Status</th>
+                            </tr>
+                        </thead>
+                            <tbody id="unified-logs-body">
+                                <tr>
+                                    <td colspan="9" class="text-center">
+                                        <div class="spinner-border spinner-border-sm" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                        <div class="mt-2 text-muted">Loading unified security logs...</div>
+                                        <div class="small text-muted mt-1">Real-time AI threat detection active</div>
+                                    </td>
+                                    </tr>
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tilt.js/1.2.1/tilt.jquery.min.js"></script>
+    <script>
+        // Global variables for unified logs system
+        let currentLogType = 'all';
+        let realtimeUpdates = 0;
+        let lastUpdateTime = Date.now();
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            $('.js-tilt').tilt({ scale: 1.1 });
+
+            // Initialize unified logs system
+            initializeUnifiedLogs();
+
+            // Set up event listeners
+            setupEventListeners();
+
+            // Start real-time updates
+            startRealtimeUpdates();
+
+            // Load initial data
+            loadUnifiedLogs();
+            loadRealtimeStats();
+        });
+
+        function initializeUnifiedLogs() {
+            // Set up filter type radio buttons
+            $('input[name="log-type"]').on('change', function() {
+                currentLogType = $(this).val();
+                $('.type-pill').removeClass('active');
+                $(this).closest('.type-pill').addClass('active');
+                loadUnifiedLogs();
+            });
+
+            // Set up filter buttons
+            $('#applyFiltersBtn').on('click', function() {
+                loadUnifiedLogs();
+            });
+
+            $('#clearFiltersBtn').on('click', function() {
+                $('#filterFrom').val('');
+                $('#filterTo').val('');
+                loadUnifiedLogs();
+            });
+
+            $('#refresh-logs').on('click', function() {
+                loadUnifiedLogs();
+                loadRealtimeStats();
+            });
+        }
+
+        function setupEventListeners() {
+            // Live traffic - initial fetch and periodic updates
+            fetchLiveTraffic();
+            setInterval(fetchLiveTraffic, 5000); // Fallback polling every 5 seconds
+        }
+
+        function startRealtimeUpdates() {
+            let activityMessages = [
+                'Monitoring active',
+                'AI scanning URLs',
+                'Policy engine active',
+                'Incident monitoring',
+                'Real-time analysis',
+                'Threat detection active'
+            ];
+            let activityIndex = 0;
+
+            // Update counters every second
+            setInterval(function() {
+                realtimeUpdates++;
+                $('#stat-realtime').text(realtimeUpdates);
+
+                // Rotate activity messages
+                activityIndex = (activityIndex + 1) % activityMessages.length;
+                $('#activity-text').text(activityMessages[activityIndex]);
+
+                // Update last update time
+                const now = Date.now();
+                const timeDiff = now - lastUpdateTime;
+                if (timeDiff > 30000) { // 30 seconds
+                    $('#realtime-status').removeClass('connected').addClass('disconnected');
+                    $('#realtime-status-text').text('Real-time Inactive');
+                    $('#activity-text').text('Connection lost');
+                }
+            }, 2000); // Change activity message every 2 seconds
+
+            // Periodic stats refresh
+            setInterval(function() {
+                loadRealtimeStats();
+                loadUnifiedLogs(); // Auto-refresh logs every 15 seconds
+            }, 15000);
+
+            // Show initial activity
+            setTimeout(function() {
+                $('#activity-text').text('AI analysis active');
+            }, 1000);
+        }
+
+        function loadUnifiedLogs() {
+            const spinner = $('#filters-spinner');
+            const logsBody = $('#unified-logs-body');
+
+            spinner.show();
+
+            // Build query parameters
+            const params = new URLSearchParams();
+            params.set('type', currentLogType);
+
+            const fromDate = $('#filterFrom').val();
+            const toDate = $('#filterTo').val();
+
+            if (fromDate) params.set('from', fromDate);
+            if (toDate) params.set('to', toDate);
+
+            $.get('/api/unified-logs?' + params.toString())
+                .done(function(data) {
+                    if (data.success) {
+                        displayUnifiedLogs(data.logs);
+                        updateStatistics(data.stats);
+                        updateFilterBadges(data.stats.by_type);
+                    } else {
+                        logsBody.html('<tr><td colspan="7" class="text-center text-danger">Error loading logs: ' + data.error + '</td></tr>');
+                    }
+                })
+                .fail(function() {
+                    logsBody.html('<tr><td colspan="7" class="text-center text-danger">Failed to load unified logs</td></tr>');
+                })
+                .always(function() {
+                    spinner.hide();
+                });
+        }
+
+        function displayUnifiedLogs(logs) {
+            const logsBody = $('#unified-logs-body');
+
+            if (logs.length === 0) {
+                logsBody.html('<tr><td colspan="7" class="text-center">No logs found matching the current filters.</td></tr>');
+                return;
+            }
+
+            let html = '';
+            logs.forEach(function(log) {
+                const timestamp = new Date(log.timestamp).toLocaleString();
+                const riskClass = 'risk-' + (log.risk || 'unknown');
+                const moduleClass = 'module-badge ' + (log.module || 'scanner');
+
+                // Extract AI analysis from details
+                let aiAnalysis = 'N/A';
+                if (log.details) {
+                    if (log.details.includes('AI Analysis:')) {
+                        aiAnalysis = log.details.split('AI Analysis:')[1].split('|')[0].trim();
+                    } else if (log.details.includes('AI:')) {
+                        aiAnalysis = log.details.split('AI:')[1].split('|')[0].trim();
+                    } else {
+                        aiAnalysis = 'Heuristic';
+                    }
+                }
+
+                // Format threat score
+                const threatScore = log.threat_score || 0;
+                const scorePercent = Math.round(threatScore * 100);
+
+                // Determine status
+                let status = log.status || 'completed';
+                if (log.risk === 'high' || log.risk === 'critical') {
+                    status = 'blocked';
+                } else if (log.risk === 'medium') {
+                    status = 'warned';
+                } else {
+                    status = 'allowed';
+                }
+
+                html += `
+                    <tr>
+                        <td><small>${timestamp}</small></td>
+                        <td><small><span class="badge badge-secondary">${log.type || 'unknown'}</span></small></td>
+                        <td><small>${log.category || 'N/A'}</small></td>
+                        <td>
+                            <div class="font-weight-bold text-truncate" style="max-width: 200px;" title="${log.source || 'N/A'}">${log.source || 'N/A'}</div>
+                            <small class="text-muted text-truncate" style="max-width: 200px;" title="${log.details || ''}">${log.details || ''}</small>
+                        </td>
+                        <td><span class="${riskClass}">${(log.risk || 'unknown').toUpperCase()}</span></td>
+                        <td><small class="text-info">${aiAnalysis}</small></td>
+                        <td><span class="${moduleClass}">${log.module || 'scanner'}</span></td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <small class="mr-1">${scorePercent}%</small>
+                                <div class="progress" style="width: 40px; height: 4px;">
+                                    <div class="progress-bar ${scorePercent > 70 ? 'bg-danger' : scorePercent > 40 ? 'bg-warning' : 'bg-success'}"
+                                         style="width: ${scorePercent}%"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><small><span class="badge ${status === 'blocked' ? 'badge-danger' : status === 'warned' ? 'badge-warning' : 'badge-success'}">${status}</span></small></td>
+                    </tr>
+                `;
+            });
+
+            logsBody.html(html);
+        }
+
+        function updateStatistics(stats) {
+            $('#stat-critical').text(stats.critical);
+            $('#stat-warnings').text(stats.warnings);
+            $('#stat-safe').text(stats.safe);
+            $('#stat-blocked').text(stats.blocked);
+            $('#stat-total').text(stats.total);
+        }
+
+        function updateFilterBadges(byType) {
+            $('#badge-all').text(Object.values(byType).reduce((a, b) => a + b, 0));
+            $('#badge-url').text(byType.url || 0);
+            $('#badge-email').text(byType.email || 0);
+            $('#badge-malware').text(byType.malware || 0);
+            $('#badge-manual').text(byType.manual || 0);
+            $('#badge-deep').text(byType.deep || 0);
+            $('#badge-extension').text(byType.extension || 0);
+            $('#badge-policy').text(byType.policy || 0);
+            $('#badge-incident').text(byType.incident || 0);
+        }
+
+        function loadRealtimeStats() {
+            $.get('/api/realtime-stats')
+                .done(function(data) {
+                    if (data.success) {
+                        $('#realtime-status').removeClass('disconnected').addClass('connected');
+                        $('#realtime-status-text').text('Real-time Active');
+                        lastUpdateTime = Date.now();
+                    }
+                })
+                .fail(function() {
+                    $('#realtime-status').removeClass('connected').addClass('disconnected');
+                    $('#realtime-status-text').text('Real-time Inactive');
+                });
+        }
+
+        // Keep existing live traffic function
+        function fetchLiveTraffic() {
+            fetch('/live_traffic')
+                .then(response => response.json())
+                .then(data => {
+                    const liveTrafficBody = document.getElementById('live-traffic-body');
+                    liveTrafficBody.innerHTML = '';
+                    if (data.live_traffic_data && data.live_traffic_data.length === 0) {
+                        const emptyRow = document.createElement('tr');
+                        const emptyCell = document.createElement('td');
+                        emptyCell.colSpan = 4;
+                        emptyCell.textContent = 'No live traffic data available. Navigate to websites to see traffic.';
+                        emptyRow.appendChild(emptyCell);
+                        liveTrafficBody.appendChild(emptyRow);
+                    } else if (data.live_traffic_data) {
+                        // Show last 20 entries (newest first)
+                        const entriesToShow = data.live_traffic_data.slice(-20).reverse();
+                        entriesToShow.forEach(site => {
+                            addTrafficEntry(site, false); // false = don't prepend, just append
+                        });
+                    }
+                })
+                .catch(error => console.error('Error fetching live traffic:', error));
+        }
+
+        // Function to add a single traffic entry to the table
+        function addTrafficEntry(trafficData, prepend = true) {
+            const liveTrafficBody = document.getElementById('live-traffic-body');
+            
+            // Remove "No data" message if present
+            const emptyRow = liveTrafficBody.querySelector('tr td[colspan="4"]');
+            if (emptyRow) {
+                emptyRow.parentElement.remove();
+            }
+            
+            const row = document.createElement('tr');
+            row.style.animation = 'fadeIn 0.5s'; // Add fade-in animation
+            
+            const urlCell = document.createElement('td');
+            urlCell.textContent = trafficData.url || 'N/A';
+            urlCell.style.maxWidth = '400px';
+            urlCell.style.overflow = 'hidden';
+            urlCell.style.textOverflow = 'ellipsis';
+            urlCell.style.whiteSpace = 'nowrap';
+            urlCell.title = trafficData.url || 'N/A';
+            
+            const timestampCell = document.createElement('td');
+            let timestampText = 'N/A';
+            if (trafficData.timestamp) {
+                try {
+                    const date = new Date(trafficData.timestamp);
+                    if (!isNaN(date.getTime())) {
+                        timestampText = date.toLocaleString();
+                    }
+                } catch (e) {
+                    timestampText = trafficData.timestamp;
+                }
+            }
+            timestampCell.textContent = timestampText;
+            
+            const statusCell = document.createElement('td');
+            const statusCode = trafficData.status_code || 'N/A';
+            statusCell.textContent = statusCode;
+            // Color code status
+            if (statusCode === 200) {
+                statusCell.style.color = '#00ff00';
+            } else if (statusCode === 403) {
+                statusCell.style.color = '#ff6666';
+            }
+            
+            const responseTimeCell = document.createElement('td');
+            responseTimeCell.textContent = trafficData.response_time || 'N/A';
+            
+            row.appendChild(urlCell);
+            row.appendChild(timestampCell);
+            row.appendChild(statusCell);
+            row.appendChild(responseTimeCell);
+            
+            if (prepend) {
+                liveTrafficBody.insertBefore(row, liveTrafficBody.firstChild);
+            } else {
+                liveTrafficBody.appendChild(row);
+            }
+            
+            // Keep only last 20 rows visible
+            const rows = liveTrafficBody.querySelectorAll('tr');
+            if (rows.length > 20) {
+                for (let i = 20; i < rows.length; i++) {
+                    rows[i].remove();
+                }
+            }
+        }
+
+        // Socket.IO integration for real-time updates
+        {% if enable_sockets %}
+        if (typeof io !== 'undefined') {
+            const socket = io();
+
+            socket.on('connect', function() {
+                console.log('Connected to real-time updates');
+                $('#realtime-status').removeClass('disconnected').addClass('connected');
+                $('#realtime-status-text').text('Real-time Active');
+            });
+
+            socket.on('disconnect', function() {
+                console.log('Disconnected from real-time updates');
+                $('#realtime-status').removeClass('connected').addClass('disconnected');
+                $('#realtime-status-text').text('Real-time Inactive');
+            });
+
+            socket.on('incident_created', function(data) {
+                console.log('Real-time incident update:', data);
+                // Refresh logs to show new incident
+                setTimeout(function() {
+                    loadUnifiedLogs();
+                    loadRealtimeStats();
+                }, 1000);
+            });
+
+            socket.on('extension_detection', function(data) {
+                console.log('Real-time extension detection:', data);
+                // Refresh logs to show new detection
+                setTimeout(function() {
+                    loadUnifiedLogs();
+                    loadRealtimeStats();
+                }, 1000);
+            });
+
+            // Listen for live traffic updates
+            socket.on('live_traffic_update', function(trafficData) {
+                console.log('Real-time live traffic update:', trafficData);
+                // Add new traffic entry to the table immediately
+                addTrafficEntry(trafficData);
+            });
+        }
+        {% endif %}
+    </script>
+    <script src="{{ url_for('static', filename='js/index_logs_filters.js') }}"></script>
+    {% if enable_sockets %}
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="{{ url_for('static', filename='js/realtime.js') }}"></script>
+    {% else %}
+    <!-- Socket.IO disabled to avoid client-side errors (enable_sockets=False) -->
+    {% endif %}
+    <style>
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</body>
+</html>

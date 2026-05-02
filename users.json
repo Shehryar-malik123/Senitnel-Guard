@@ -1,0 +1,44 @@
+{
+  "demo": {
+    "username": "demo",
+    "password_hash": "scrypt:32768:8:1$K7Swc7gday7Cosve$3e4427608aab198630ccd3ad2fd5b79c1313cf1a2efc0400351594522df5b17ddef7ca506bf87acac3366cefe37da91a5cad68ed3f75b5ae091b2e5c35447b5a",
+    "role": "admin",
+    "2fa_enabled": false
+  },
+  "admin": {
+    "username": "admin",
+    "password_hash": "scrypt:32768:8:1$A8Q3QMx7rCJ6zhj9$869884a494e4b08d3f7ce43e9eb05f4249d3db07ee7c844b98719f6eca777fb7078f6c9c41dda5562d152bc81e2937a1e7ace89b1a3bdf607857f9fe957cdae8",
+    "role": "admin",
+    "2fa_enabled": false
+  },
+  "mughees.eusufi@gmail.com": {
+    "username": "mughees.eusufi@gmail.com",
+    "password_hash": "scrypt:32768:8:1$5qYLwR5Yjxb9YWmx$fa23aafeb9cd6af96a5ba6058c2d8b232cb68cf66198c5994aa2a7d28db8980f4448649a930a8fc55db3d200469ab589af7f7d19b36d5a9c6236c40dfb02be14",
+    "firebase_uid": "cW1Suwz1N2Pr9AXtqjVyfud1Gz93",
+    "2fa_enabled": true
+  },
+  "allegiant.leads@gmail.com": {
+    "username": "allegiant.leads@gmail.com",
+    "password_hash": "scrypt:32768:8:1$bm0OOJ4psF6sqrnv$2a847d284f64632c04b6b65f3de6c9ac1a7fadd73be9aff989fb2133621f1872f809af23b98a7335345e3ae234add48c820a33b519909c4cc08c30db637488a3",
+    "firebase_uid": "4N8kS1tcDvQHgULSGhynVCYnFns1",
+    "2fa_enabled": false
+  },
+  "rafaykhan.00164@gmail.com": {
+    "username": "rafaykhan.00164@gmail.com",
+    "password_hash": "scrypt:32768:8:1$JutKSsyCrfPcfGjf$9c4adadce93f1a2a68bd348bfa73d176017430eff37c4501da2c63b4893e27de98dffae9e81d2a60696e1fb4b9c5d77f07fd196c4ce39fe18a54d846fad4a6a2",
+    "firebase_uid": "qJ1giAtAOKUgQtfXVkWfqVYfYis1",
+    "2fa_enabled": false
+  },
+  "furortech1@gmail.com": {
+    "username": "furortech1@gmail.com",
+    "password_hash": "scrypt:32768:8:1$DRtZu85DY7MApmVW$0bd60e37681083fba7e2d30de87c3d68eeffde94e191a95a67058d99d507219a997f004dceb87d03a30e3e9317d1213a11158be74b9837443b7c178820ffe464",
+    "firebase_uid": "8Fdu5UJqiUPcAmpW3CYrbOyylSL2",
+    "2fa_enabled": false
+  },
+  "shahmeerkhan1640@gmail.com": {
+    "username": "shahmeerkhan1640@gmail.com",
+    "password_hash": "scrypt:32768:8:1$kF3S5j2U0EhdBVMf$759a72700e4c4a8f1cca4c46b3df226331d4d760fd98617c0bcd4bdcb0f0a628b80664b24304ccfb8005aea44c0152b6d1c4d8174dffb3b33e2e81484248611f",
+    "firebase_uid": "wQxAwcp4pgbLrscdaE93Px80pjp1",
+    "2fa_enabled": false
+  }
+}

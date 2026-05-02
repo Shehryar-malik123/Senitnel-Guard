@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Demo Login - Sentinel Guard</title>
+    <style>
+      body { font-family: Arial, sans-serif; background:#f6f9fc; display:flex; align-items:center; justify-content:center; height:100vh; }
+      .card { background:white; padding:24px; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.08); width:320px }
+      .btn { background:#195975; color:white; border:none; padding:8px 12px; border-radius:4px; cursor:pointer }
+      .muted { color:#666; font-size:13px }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h3>Sign in (Demo)</h3>
+      <p class="muted">Use the demo account to open the dashboard.</p>
+      <label>Email</label>
+      <input id="email" type="email" style="width:100%;padding:8px;margin:6px 0 12px;border:1px solid #ddd;border-radius:4px" value="demo@example.com">
+      <label>Password</label>
+      <input id="password" type="password" style="width:100%;padding:8px;margin:6px 0 12px;border:1px solid #ddd;border-radius:4px" value="demo">
+      <div style="text-align:right">
+        <button class="btn" id="login">Sign in</button>
+      </div>
+      <p class="muted" style="margin-top:12px">This is a local demo login. Full authentication (Google/Firebase) is implemented in the full project (P2).</p>
+    </div>
+    <script>
+      document.getElementById('login').addEventListener('click', function(){
+        // Simple placeholder behaviour — in your defense open the dashboard.html file.
+        alert('Demo login accepted. Open the Dashboard console to continue.');
+      });
+    </script>
+  </body>
+</html>

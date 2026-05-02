@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Dashboard Console</title>
+    <link rel="stylesheet" href="plugin_ui.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-shield-alt"></i> Sentinel Guard</h1>
+                <p>Security Console</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="#dashboard" class="nav-link active" data-section="dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="#threats" class="nav-link" data-section="threats"><i class="fas fa-exclamation-triangle"></i> Threats</a></li>
+                    <li><a href="#analysis" class="nav-link" data-section="analysis"><i class="fas fa-chart-bar"></i> Analysis</a></li>
+                    <li><a href="#settings" class="nav-link" data-section="settings"><i class="fas fa-cog"></i> Settings</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+                    <h2 id="pageTitle">Dashboard</h2>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <input type="text" placeholder="Search threats...">
+                        <button><i class="fas fa-search"></i></button>
+                    </div>
+                    <div class="user-profile">
+                        <img src="images/user-avatar.png" alt="User">
+                        <span>Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <div class="dashboard-grid">
+                    <!-- Stats Cards -->
+                    <div class="stats-container">
+                        <div class="stat-card critical">
+                            <div class="stat-header">
+                                <i class="fas fa-fire"></i>
+                                <span class="stat-label">Critical Threats</span>
+                            </div>
+                            <div class="stat-value">12</div>
+                            <div class="stat-change">↑ 3 today</div>
+                        </div>
+                        <div class="stat-card warning">
+                            <div class="stat-header">
+                                <i class="fas fa-exclamation"></i>
+                                <span class="stat-label">Warnings</span>
+                            </div>
+                            <div class="stat-value">28</div>
+                            <div class="stat-change">↑ 5 today</div>
+                        </div>
+                        <div class="stat-card safe">
+                            <div class="stat-header">
+                                <i class="fas fa-check-circle"></i>
+                                <span class="stat-label">Safe Connections</span>
+                            </div>
+                            <div class="stat-value">1,245</div>
+                            <div class="stat-change">↓ 2% today</div>
+                        </div>
+                        <div class="stat-card info">
+                            <div class="stat-header">
+                                <i class="fas fa-info-circle"></i>
+                                <span class="stat-label">Blocked URLs</span>
+                            </div>
+                            <div class="stat-value">456</div>
+                            <div class="stat-change">↑ 12 today</div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="activity-container">
+                        <div class="activity-card">
+                            <h3>Recent Threats</h3>
+                            <div class="activity-list">
+                                <div class="activity-item critical">
+                                    <div class="activity-icon"><i class="fas fa-virus"></i></div>
+                                    <div class="activity-details">
+                                        <p class="activity-title">Malware Detected</p>
+                                        <p class="activity-desc">File: setup.exe (23.4 MB)</p>
+                                        <p class="activity-time">2 minutes ago</p>
+                                    </div>
+                                    <div class="activity-action">
+                                        <button class="btn-small btn-danger">Quarantine</button>
+                                    </div>
+                                </div>
+                                <div class="activity-item warning">
+                                    <div class="activity-icon"><i class="fas fa-link"></i></div>
+                                    <div class="activity-details">
+                                        <p class="activity-title">Phishing Link</p>
+                                        <p class="activity-desc">URL: http://secure-bank-verify.com</p>
+                                        <p class="activity-time">5 minutes ago</p>
+                                    </div>
+                                    <div class="activity-action">
+                                        <button class="btn-small btn-warning">Block</button>
+                                    </div>
+                                </div>
+                                <div class="activity-item info">
+                                    <div class="activity-icon"><i class="fas fa-envelope"></i></div>
+                                    <div class="activity-details">
+                                        <p class="activity-title">Suspicious Email</p>
+                                        <p class="activity-desc">From: noreply@bank-update.info</p>
+                                        <p class="activity-time">12 minutes ago</p>
+                                    </div>
+                                    <div class="activity-action">
+                                        <button class="btn-small btn-info">Review</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Threats Section -->
+            <section id="threats" class="content-section">
+                <div class="threats-container">
+                    <div class="filters">
+                        <div class="filter-group types">
+                            <label><input type="checkbox" id="filterEmail" checked> Email Logs</label>
+                            <label><input type="checkbox" id="filterURL" checked> URL Detection</label>
+                            <label><input type="checkbox" id="filterMalware" checked> Malware Detection</label>
+                        </div>
+                        <div class="filter-group date-range">
+                            <label>From: <input type="datetime-local" id="filterFrom"></label>
+                            <label>To: <input type="datetime-local" id="filterTo"></label>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn-primary" id="applyFiltersBtn">Apply Filters</button>
+                            <button class="btn-secondary" id="clearFiltersBtn">Clear</button>
+                        </div>
+                        <div class="filters-severity">
+                            <button class="filter-btn active">All</button>
+                            <button class="filter-btn">Critical</button>
+                            <button class="filter-btn">Warnings</button>
+                            <button class="filter-btn">Safe</button>
+                        </div>
+                    </div>
+                    <table class="threats-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Source</th>
+                                <th>Detection Time</th>
+                                <th>Risk Level</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge critical">Malware</span></td>
+                                <td>Downloads/malware.exe</td>
+                                <td>2025-11-12 10:30:45</td>
+                                <td><span class="risk-badge critical">Critical</span></td>
+                                <td>
+                                    <button class="btn-action btn-quarantine" title="Quarantine"><i class="fas fa-lock"></i></button>
+                                    <button class="btn-action btn-delete" title="Delete"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge warning">Phishing</span></td>
+                                <td>http://fake-paypal-login.com</td>
+                                <td>2025-11-12 10:15:32</td>
+                                <td><span class="risk-badge warning">High</span></td>
+                                <td>
+                                    <button class="btn-action btn-block" title="Block"><i class="fas fa-ban"></i></button>
+                                    <button class="btn-action btn-report" title="Report"><i class="fas fa-flag"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge info">Suspicious</span></td>
+                                <td>Email: urgent_verification@bank.info</td>
+                                <td>2025-11-12 09:50:12</td>
+                                <td><span class="risk-badge info">Medium</span></td>
+                                <td>
+                                    <button class="btn-action btn-review" title="Review"><i class="fas fa-search"></i></button>
+                                    <button class="btn-action btn-whitelist" title="Whitelist"><i class="fas fa-check"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Analysis Section -->
+            <section id="analysis" class="content-section">
+                <div class="analysis-container">
+                    <div class="analysis-header">
+                        <h2>Threat Analysis & Reports</h2>
+                        <div class="date-range">
+                            <input type="date" value="2025-11-01">
+                            <span>to</span>
+                            <input type="date" value="2025-11-12">
+                            <button class="btn-primary">Filter</button>
+                        </div>
+                    </div>
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <h3>Detection Rate</h3>
+                            <div class="big-stat">98.5%</div>
+                            <p>Accuracy in threat detection</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h3>Total Threats Blocked</h3>
+                            <div class="big-stat">1,203</div>
+                            <p>In the last 30 days</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h3>Average Response Time</h3>
+                            <div class="big-stat">0.23s</div>
+                            <p>Milliseconds to detect threat</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h3>False Positive Rate</h3>
+                            <div class="big-stat">0.8%</div>
+                            <p>Lower is better</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="content-section">
+                <div class="settings-container">
+                    <h2>Security Settings</h2>
+                    <div class="settings-group">
+                        <h3>Detection Settings</h3>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" checked> Real-time Scanning
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" checked> Email Protection
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" checked> Malware Detection
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" checked> Phishing Protection
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings-group">
+                        <h3>Alert Settings</h3>
+                        <div class="setting-item">
+                            <label>Alert Level:</label>
+                            <select>
+                                <option>Critical & High</option>
+                                <option selected>All</option>
+                                <option>Critical Only</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" checked> Desktop Notifications
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox"> Email Alerts
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings-actions">
+                        <button class="btn-primary">Save Settings</button>
+                        <button class="btn-secondary">Reset to Default</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/plugin_ui.js"></script>
+</body>
+</html>

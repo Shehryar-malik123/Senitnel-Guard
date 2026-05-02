@@ -1,0 +1,55 @@
+<!-- Reusable log filters partial -->
+<div class="filters-panel">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <div class="filter-types d-flex">
+                    <label class="type-pill">
+                        <input type="checkbox" id="filterEmail" checked>
+                        <span class="pill-label">Email <span id="badge-email" class="filter-badge">0</span></span>
+                    </label>
+                    <label class="type-pill">
+                        <input type="checkbox" id="filterURL" checked>
+                        <span class="pill-label">URL <span id="badge-url" class="filter-badge">0</span></span>
+                    </label>
+                    <label class="type-pill">
+                        <input type="checkbox" id="filterMalware" checked>
+                        <span class="pill-label">Malware <span id="badge-malware" class="filter-badge">0</span></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-sm-8">
+                <div class="d-flex align-items-center justify-content-center">
+                    <div class="date-group mr-3">
+                        <label class="small text-muted d-block">From</label>
+                        <input type="datetime-local" id="filterFrom" class="form-control form-control-sm" />
+                    </div>
+                    <div class="date-group">
+                        <label class="small text-muted d-block">To</label>
+                        <input type="datetime-local" id="filterTo" class="form-control form-control-sm" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-auto ml-auto">
+                <div class="d-flex align-items-center">
+                    <div class="filter-title mr-3 text-right d-none d-md-block">
+                        <strong>Filters</strong>
+                        <div class="small text-muted">refine results</div>
+                    </div>
+                    <button class="btn btn-gradient btn-sm" id="applyFiltersBtnSmall"><i class="fa fa-filter mr-1" aria-hidden="true"></i> Apply</button>
+                    <button class="btn btn-outline-light btn-sm ml-2" id="clearFiltersBtnSmall"><i class="fa fa-eraser mr-1"></i> Clear</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Small inline spinner used while fetching filtered logs -->
+<div id="filters-spinner" class="filters-spinner" style="display:none;">
+    <span class="css-fallback-spinner" aria-hidden="true"></span>
+    <span class="ml-2">Loading filtered results...</span>
+</div>
+
+<!-- Note: include the page-specific filter script (logs_filters.js or index_logs_filters.js) after jQuery in the page. -->

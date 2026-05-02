@@ -1,0 +1,16 @@
+<!-- Shared sidebar for consistent navigation across all pages -->
+<div class="sidebar">
+    <ul>
+        <li><a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}class="active"{% endif %}><i class="fa fa-dashboard"></i>Dashboard</a></li>
+        <li><a href="{{ url_for('email_logs') }}" {% if request.endpoint == 'email_logs' %}class="active"{% endif %}><i class="fa fa-envelope"></i>Email Detection</a></li>
+        <li><a href="{{ url_for('url_logs') }}" {% if request.endpoint == 'url_logs' %}class="active"{% endif %}><i class="fa fa-link"></i>URL Detection</a></li>
+        <li><a href="{{ url_for('malware_check') }}" {% if request.endpoint == 'malware_check' %}class="active"{% endif %}><i class="fa fa-bug"></i>Malware Detection</a></li>
+        <li><a href="{{ url_for('alerts') }}" {% if request.endpoint == 'alerts' %}class="active"{% endif %}><i class="fa fa-bell"></i>Alerts</a></li>
+        <li><a href="{{ url_for('metadata_logs') }}" {% if request.endpoint == 'metadata_logs' %}class="active"{% endif %}><i class="fa fa-line-chart"></i>Deep Layer Analysis</a></li>
+        <li><a href="{{ url_for('manual_check') }}" {% if request.endpoint == 'manual_check' %}class="active"{% endif %}><i class="fa fa-search"></i>Sentinel Guard</a></li>
+        <li class="nav-divider"></li>
+        <li><a href="{{ url_for('demo_system_overview') }}" {% if request.endpoint == 'demo_system_overview' %}class="active"{% endif %}><i class="fa fa-cogs"></i>System Demos</a></li>
+        <li><a href="{{ url_for('demo_policy_engine') }}" {% if request.endpoint == 'demo_policy_engine' %}class="active"{% endif %}><i class="fa fa-shield"></i>Policy Engine Demo</a></li>
+        <li><a href="{{ url_for('demo_incident_monitor') }}" {% if request.endpoint == 'demo_incident_monitor' %}class="active"{% endif %}><i class="fa fa-exclamation-triangle"></i>Incident Monitor Demo</a></li>
+    </ul>
+</div>

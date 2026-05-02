@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Email Logs - Sentinel Guard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/util.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+    {% include '_header.html' %}
+    <div class="main-wrapper">
+        {% include '_sidebar.html' %}
+
+        <div class="main-content">
+            <a href="{{ url_for('index') }}" class="back-button">← Back to Dashboard</a>
+            
+            <h1 class="page-title">📧 Email Logs</h1>
+
+            {% include '_filters.html' %}
+            
+            <div class="table-container">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3 style="color: white; margin: 0;">Recent Email Analysis</h3>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span id="realtime-status-email" class="badge badge-success" style="display: none;">🟢 Real-time Active</span>
+                        <button id="refresh-email-logs" class="btn btn-sm btn-outline-light">
+                            <i class="fa fa-refresh"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table id="email-logs-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>From</th>
+                                <th>Subject</th>
+                                <th>Status</th>
+                                <th>Risk Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="email-logs-tbody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: #999; padding: 20px;">
+                                    <i class="fa fa-spinner fa-spin"></i> Loading email logs...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h3 style="color: white; margin-bottom: 20px;">Statistics</h3>
+                <div style="color: white; font-size: 18px;" id="email-stats">
+                    <p><strong>Total Emails Analyzed:</strong> <span id="stat-total">0</span></p>
+                    <p><strong>Phishing Detected:</strong> <span id="stat-phishing" style="color: #ff6666;">0</span></p>
+                    <p><strong>Safe Emails:</strong> <span id="stat-safe" style="color: #00ff00;">0</span></p>
+                    <p><strong>Suspicious:</strong> <span id="stat-suspicious" style="color: #ffdd00;">0</span></p>
+                    <p><strong>Detection Rate:</strong> <span id="stat-rate">0%</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+    <script src="{{ url_for('static', filename='js/logs_filters.js') }}"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Real-time email logs functionality
+        let emailLogsRefreshInterval;
+        let socket = null;
+
+        $(document).ready(function() {
+            // Initialize Socket.IO for real-time updates
+            if (typeof io !== 'undefined') {
+                socket = io();
+                
+                socket.on('connect', function() {
+                    console.log('Connected to real-time email updates');
+                    $('#realtime-status-email').show();
+                });
+
+                socket.on('disconnect', function() {
+                    console.log('Disconnected from real-time updates');
+                    $('#realtime-status-email').hide();
+                });
+
+                // Listen for email detection events
+                socket.on('email_detection', function(data) {
+                    console.log('Real-time email detection:', data);
+                    // Refresh logs after a short delay to ensure backend has processed
+                    setTimeout(loadEmailLogs, 500);
+                });
+
+                // Listen for extension detection (in case emails come through extension)
+                socket.on('extension_detection', function(data) {
+                    // Only refresh if it's an email-related detection
+                    setTimeout(loadEmailLogs, 500);
+                });
+            }
+
+            // Load initial data
+            loadEmailLogs();
+
+            // Set up auto-refresh every 5 seconds
+            emailLogsRefreshInterval = setInterval(loadEmailLogs, 5000);
+
+            // Manual refresh button
+            $('#refresh-email-logs').on('click', function() {
+                loadEmailLogs();
+            });
+
+            // Override the filter apply to load email logs specifically
+            $(document).on('click', '#applyFiltersBtnSmall', function(e) {
+                e.preventDefault();
+                loadEmailLogs();
+            });
+        });
+
+        function loadEmailLogs() {
+            // Build filter parameters
+            const params = {
+                types: 'email',
+                severity: 'all'
+            };
+
+            const from = $('#filterFrom').val();
+            const to = $('#filterTo').val();
+            if (from) params.from = from;
+            if (to) params.to = to;
+
+            const queryString = $.param(params);
+            
+            $.ajax({
+                url: `/api/logs?${queryString}`,
+                method: 'GET',
+                xhrFields: { withCredentials: true }
+            })
+            .done(function(data) {
+                if (data && data.logs) {
+                    renderEmailLogsTable(data.logs);
+                    updateEmailStats(data.logs);
+                } else {
+                    renderEmailLogsTable([]);
+                    updateEmailStats([]);
+                }
+            })
+            .fail(function(jqXHR) {
+                console.warn('/api/logs failed, trying unified endpoint');
+                // Fallback to unified logs endpoint
+                $.ajax({
+                    url: '/api/unified-logs',
+                    method: 'GET'
+                })
+                .done(function(data) {
+                    if (data && data.logs) {
+                        // Filter for email logs only
+                        const emailLogs = data.logs.filter(log => log.type === 'email');
+                        renderEmailLogsTable(emailLogs);
+                        updateEmailStats(emailLogs);
+                    }
+                })
+                .fail(function(err) {
+                    console.error('Error fetching email logs', err);
+                    $('#email-logs-tbody').html('<tr><td colspan="5" style="text-align: center; color: #ff6666; padding: 20px;">Error loading email logs. Please refresh the page.</td></tr>');
+                });
+            });
+        }
+
+        function renderEmailLogsTable(logs) {
+            const $tbody = $('#email-logs-tbody');
+            $tbody.empty();
+
+            if (logs.length === 0) {
+                $tbody.html('<tr><td colspan="5" style="text-align: center; color: #999; padding: 20px;">No email logs found. Email logs will appear here when emails are scanned.</td></tr>');
+                return;
+            }
+
+            logs.forEach(function(log) {
+                const timestamp = (log.timestamp || '').replace('T', ' ').substring(0, 19);
+                const source = log.source || 'Unknown';
+                
+                // Extract email parts from source or details
+                let emailFrom = source;
+                let emailSubject = '';
+                
+                // Try to parse from details if available
+                if (log.details) {
+                    const fromMatch = log.details.match(/From:\s*([^\|]+)/);
+                    const subjectMatch = log.details.match(/Subject:\s*([^\|]+)/);
+                    if (fromMatch) emailFrom = fromMatch[1].trim();
+                    if (subjectMatch) emailSubject = subjectMatch[1].trim();
+                }
+
+                // Determine risk status
+                const risk = (log.risk || 'low').toLowerCase();
+                let statusClass = 'status-safe';
+                let statusText = 'SAFE';
+                
+                if (risk === 'critical' || risk === 'high') {
+                    statusClass = 'status-danger';
+                    statusText = 'PHISHING';
+                } else if (risk === 'medium') {
+                    statusClass = 'status-warning';
+                    statusText = 'SUSPICIOUS';
+                }
+
+                const riskScore = (log.threat_score || 0).toFixed(2);
+
+                const row = $('<tr></tr>');
+                row.append(`<td>${timestamp}</td>`);
+                row.append(`<td>${emailFrom}</td>`);
+                row.append(`<td>${emailSubject || 'N/A'}</td>`);
+                row.append(`<td><span class="${statusClass}">${statusText}</span></td>`);
+                row.append(`<td>${riskScore}</td>`);
+                
+                $tbody.append(row);
+            });
+        }
+
+        function updateEmailStats(logs) {
+            const total = logs.length;
+            const phishing = logs.filter(l => {
+                const risk = (l.risk || '').toLowerCase();
+                return risk === 'critical' || risk === 'high';
+            }).length;
+            const suspicious = logs.filter(l => {
+                const risk = (l.risk || '').toLowerCase();
+                return risk === 'medium';
+            }).length;
+            const safe = logs.filter(l => {
+                const risk = (l.risk || '').toLowerCase();
+                return risk === 'low' || risk === 'safe';
+            }).length;
+
+            const detectionRate = total > 0 ? ((phishing + suspicious) / total * 100).toFixed(1) : 0;
+
+            $('#stat-total').text(total);
+            $('#stat-phishing').text(phishing);
+            $('#stat-safe').text(safe);
+            $('#stat-suspicious').text(suspicious);
+            $('#stat-rate').text(detectionRate + '%');
+        }
+
+        // Cleanup on page unload
+        $(window).on('beforeunload', function() {
+            if (emailLogsRefreshInterval) {
+                clearInterval(emailLogsRefreshInterval);
+            }
+            if (socket) {
+                socket.disconnect();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+[INFO] Socket.IO initialized for real-time communication with threading
+[AUTH] Firebase Admin SDK initialized successfully
+[INFO] MongoDB disabled for demo - using in-memory storage
+[AUTH] Loaded 3 users from D:\FYP_P1_mids\P1_Demo\users.json
+[AI] AI features disabled for demo stability - using heuristic detection
+
+============================================================
+  Devops Security Tester - Threat Detection System
+============================================================
+
+[INFO] Starting Flask application...
+[INFO] URL: http://127.0.0.1:5002
+[INFO] Login: http://127.0.0.1:5002/login
+[INFO] Credentials: demo / demo
+[INFO] Register: http://127.0.0.1:5002/register
+[INFO] Real-time features enabled with Socket.IO
+[INFO] WebSocket endpoint available for live threat detection
+
+============================================================
+
+
+============================================================
+  Devops Security Tester - Threat Detection System
+============================================================
+
+[INFO] Starting Flask application...
+[INFO] URL: http://127.0.0.1:5002
+[INFO] Login: http://127.0.0.1:5002/login
+[INFO] Credentials: demo / demo
+[INFO] Register: http://127.0.0.1:5002/register
+[INFO] Real-time features enabled with Socket.IO
+[INFO] WebSocket endpoint available for live threat detection
+
+============================================================
+
+ * Serving Flask app 'demo_app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5002
+Press CTRL+C to quit
+127.0.0.1 - - [16/Jan/2026 01:35:25] "GET /socket.io/?EIO=4&transport=polling&t=Pl3NhzK HTTP/1.1" 200 -
+127.0.0.1 - - [16/Jan/2026 01:35:25] "POST /socket.io/?EIO=4&transport=polling&t=Pl3NhzR&sid=d2YU_Ti78KQ1OOvFAAAA HTTP/1.1" 200 -
+127.0.0.1 - - [16/Jan/2026 01:35:25] "GET /socket.io/?EIO=4&transport=polling&t=Pl3NhzV&sid=d2YU_Ti78KQ1OOvFAAAA HTTP/1.1" 200 -
+127.0.0.1 - - [16/Jan/2026 01:35:26] "GET /socket.io/?EIO=4&transport=polling&t=Pl3NiCt HTTP/1.1" 200 -
+127.0.0.1 - - [16/Jan/2026 01:35:26] "POST /socket.io/?EIO=4&transport=polling&t=Pl3NiD7&sid=ljwwGa_gneqMQgNmAAAC HTTP/1.1" 200 -
+127.0.0.1 - - [16/Jan/2026 01:35:26] "GET /socket.io/?EIO=4&transport=polling&t=Pl3NiDD&sid=ljwwGa_gneqMQgNmAAAC HTTP/1.1" 200 -
+127.0.0.1 - - [16/Jan/2026 01:35:53] "POST /api/scan-url HTTP/1.1" 200 -
+127.0.0.1 - - [16/Jan/2026 01:36:10] "GET /live_traffic HTTP/1.1" 200 -
+127.0.0.1 - - [16/Jan/2026 01:36:10] "GET /live_traffic HTTP/1.1" 200 -
+127.0.0.1 - - [16/Jan/2026 01:37:10] "GET /live_traffic HTTP/1.1" 200 -
+127.0.0.1 - - [16/Jan/2026 01:37:10] "GET /live_traffic HTTP/1.1" 200 -

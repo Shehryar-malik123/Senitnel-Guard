@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Sentinel Guard</title>
+        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+        <style>
+            body {
+                width: 350px;
+                min-height: 500px;
+                background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #1a1a2e 100%);
+                color: #e0e0e0;
+                font-family: 'Rajdhani', sans-serif;
+                margin: 0;
+                padding: 20px;
+                border-radius: 15px;
+                overflow: hidden;
+                position: relative;
+            }
+
+            body::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: radial-gradient(circle at 30% 20%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                            radial-gradient(circle at 70% 80%, rgba(255, 107, 53, 0.1) 0%, transparent 50%);
+                pointer-events: none;
+            }
+
+            .header {
+                text-align: center;
+                margin-bottom: 25px;
+                position: relative;
+                z-index: 2;
+            }
+
+            .logo {
+                font-family: 'Orbitron', monospace;
+                font-size: 18px;
+                font-weight: 900;
+                background: linear-gradient(45deg, #00d4ff, #ff6b35);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                margin-bottom: 5px;
+                text-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+            }
+
+            .logo-img {
+                max-width: 120px;
+                height: auto;
+                margin: 0 auto 10px;
+                display: block;
+            }
+
+            .subtitle {
+                font-size: 12px;
+                color: #b0b0b0;
+                margin-bottom: 0;
+                font-weight: 300;
+            }
+
+            .status-indicator {
+                display: inline-block;
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: #ff4444;
+                margin-left: 8px;
+                animation: pulse 2s infinite;
+            }
+
+            .status-online {
+                background: #00ff88;
+                box-shadow: 0 0 10px #00ff88;
+            }
+
+            .status-loading {
+                background: #ffaa00;
+                box-shadow: 0 0 10px #ffaa00;
+            }
+
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); opacity: 1; }
+                50% { transform: scale(1.2); opacity: 0.7; }
+            }
+
+            .risk-display {
+                text-align: center;
+                margin: 25px 0;
+                position: relative;
+                z-index: 2;
+            }
+
+            .risk-circle {
+                width: 120px;
+                height: 120px;
+                border-radius: 50%;
+                background: conic-gradient(#00ff88 0% 60%, #ffaa00 60% 80%, #ff4444 80% 100%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto 15px;
+                position: relative;
+                box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+                border: 3px solid rgba(0, 212, 255, 0.2);
+                transition: all 0.3s ease;
+            }
+
+            .risk-circle.loading {
+                animation: rotate 2s linear infinite;
+            }
+
+            @keyframes rotate {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+
+            .risk-circle.safe {
+                background: conic-gradient(#00ff88 0% 100%);
+                box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+            }
+
+            .risk-circle.warning {
+                background: conic-gradient(#ffaa00 0% 100%);
+                box-shadow: 0 0 30px rgba(255, 170, 0, 0.5);
+            }
+
+            .risk-circle.danger {
+                background: conic-gradient(#ff4444 0% 100%);
+                box-shadow: 0 0 30px rgba(255, 68, 68, 0.5);
+            }
+
+            .risk-percentage {
+                font-size: 28px;
+                font-weight: 900;
+                font-family: 'Orbitron', monospace;
+                color: #fff;
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+                position: relative;
+                z-index: 1;
+            }
+
+            .risk-label {
+                font-size: 14px;
+                font-weight: 600;
+                margin-top: 10px;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+
+            .risk-message {
+                font-size: 16px;
+                margin: 15px 0;
+                padding: 10px;
+                border-radius: 8px;
+                font-weight: 500;
+                position: relative;
+                z-index: 2;
+            }
+
+            .risk-message.safe {
+                background: rgba(0, 255, 136, 0.2);
+                color: #00ff88;
+                border: 1px solid rgba(0, 255, 136, 0.3);
+            }
+
+            .risk-message.warning {
+                background: rgba(255, 170, 0, 0.2);
+                color: #ffaa00;
+                border: 1px solid rgba(255, 170, 0, 0.3);
+            }
+
+            .risk-message.danger {
+                background: rgba(255, 68, 68, 0.2);
+                color: #ff4444;
+                border: 1px solid rgba(255, 68, 68, 0.3);
+            }
+
+            .risk-message.loading {
+                background: rgba(0, 212, 255, 0.2);
+                color: #00d4ff;
+                border: 1px solid rgba(0, 212, 255, 0.3);
+            }
+
+            .features-section {
+                margin: 20px 0;
+                position: relative;
+                z-index: 2;
+            }
+
+            .features-title {
+                font-size: 12px;
+                color: #b0b0b0;
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                font-weight: 600;
+            }
+
+            .features-list {
+                max-height: 120px;
+                overflow-y: auto;
+                background: rgba(0, 0, 0, 0.3);
+                border-radius: 8px;
+                padding: 8px;
+                border: 1px solid rgba(0, 212, 255, 0.2);
+            }
+
+            .feature-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 6px 8px;
+                margin: 4px 0;
+                background: rgba(255, 255, 255, 0.05);
+                border-radius: 4px;
+                font-size: 11px;
+                border-left: 3px solid;
+            }
+
+            .feature-item.safe { border-left-color: #00ff88; }
+            .feature-item.warning { border-left-color: #ffaa00; }
+            .feature-item.danger { border-left-color: #ff4444; }
+
+            .feature-name {
+                flex: 1;
+                color: #e0e0e0;
+            }
+
+            .feature-value {
+                font-weight: bold;
+                padding: 2px 6px;
+                border-radius: 3px;
+                font-size: 10px;
+            }
+
+            .feature-value.safe {
+                background: rgba(0, 255, 136, 0.3);
+                color: #00ff88;
+            }
+
+            .feature-value.warning {
+                background: rgba(255, 170, 0, 0.3);
+                color: #ffaa00;
+            }
+
+            .feature-value.danger {
+                background: rgba(255, 68, 68, 0.3);
+                color: #ff4444;
+            }
+
+            .footer {
+                text-align: center;
+                margin-top: 20px;
+                padding-top: 15px;
+                border-top: 1px solid rgba(0, 212, 255, 0.2);
+                position: relative;
+                z-index: 2;
+            }
+
+            .footer-text {
+                font-size: 10px;
+                color: #888;
+                margin-bottom: 5px;
+            }
+
+            .refresh-btn {
+                background: linear-gradient(45deg, #00d4ff, #ff6b35);
+                color: white;
+                border: none;
+                padding: 8px 16px;
+                border-radius: 20px;
+                font-size: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                margin-top: 10px;
+            }
+
+            .refresh-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+            }
+
+            .refresh-btn i {
+                margin-right: 5px;
+            }
+
+            .loading-overlay {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10;
+                border-radius: 15px;
+            }
+
+            .loading-spinner {
+                width: 40px;
+                height: 40px;
+                border: 3px solid rgba(0, 212, 255, 0.3);
+                border-top: 3px solid #00d4ff;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+            }
+
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <img src="icons/sentinel_guard_logo.png" alt="Sentinel Guard" class="logo-img">
+            <div class="logo">Sentinel Guard</div>
+            <div class="subtitle">AI-Powered Threat Detection</div>
+            <span class="status-indicator" id="connection-status"></span>
+        </div>
+
+        <div class="risk-display">
+            <div class="risk-circle loading" id="risk-circle">
+                <div class="risk-percentage" id="risk-percentage">--</div>
+            </div>
+            <div class="risk-label" id="risk-label">Analyzing...</div>
+            <div class="risk-message loading" id="risk-message">
+                <i class="fas fa-shield-alt"></i> Scanning website for threats...
+            </div>
+        </div>
+
+        <div class="features-section">
+            <div class="features-title">Security Analysis</div>
+            <div class="features-list" id="features-list">
+                <div style="text-align: center; color: #666; padding: 20px;">
+                    <i class="fas fa-search"></i><br>
+                    Analyzing security features...
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-text">Real-time AI threat detection powered by machine learning</div>
+            <button class="refresh-btn" id="refresh-btn">
+                <i class="fas fa-sync-alt"></i> Refresh Analysis
+            </button>
+        </div>
+
+        <script src="js/plugin_ui.js"></script>
+    </body>
+</html>

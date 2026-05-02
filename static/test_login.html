@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login Test</title>
+    <style>
+        body { font-family: Arial; margin: 40px; }
+        .container { max-width: 400px; margin: 0 auto; }
+        input { width: 100%; padding: 8px; margin: 10px 0; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        #status { margin-top: 20px; padding: 10px; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sentinel Guard - Login Test</h1>
+        <form id="testForm">
+            <label>Username:</label>
+            <input type="text" id="username" value="demo" required />
+            
+            <label>Password:</label>
+            <input type="password" id="password" value="demo" required />
+            
+            <button type="button" onclick="testLogin()">Test Login (Redirect)</button>
+        </form>
+        <div id="status"></div>
+    </div>
+
+    <script>
+        function testLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const statusDiv = document.getElementById('status');
+            
+            statusDiv.innerHTML = '<p>Testing login...</p>';
+            
+            // Method 1: Direct form submission (what the browser should do)
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = 'http://127.0.0.1:5002/login';
+            
+            const usernameField = document.createElement('input');
+            usernameField.type = 'hidden';
+            usernameField.name = 'username';
+            usernameField.value = username;
+            
+            const passwordField = document.createElement('input');
+            passwordField.type = 'hidden';
+            passwordField.name = 'password';
+            passwordField.value = password;
+            
+            form.appendChild(usernameField);
+            form.appendChild(passwordField);
+            document.body.appendChild(form);
+            
+            // Submit the form - this will trigger the redirect
+            form.submit();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!-- Shared header with profile dropdown -->
+<nav class="navbar">
+    <div class="navbar-brand">
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+            <i class="fa fa-bars"></i>
+        </button>
+        <img src="{{ url_for('static', filename='images/sentinel_guard_logo.png') }}" alt="Logo">
+        <h2>Security Dashboard</h2>
+    </div>
+    
+    <div class="navbar-profile">
+        <div style="display:flex;align-items:center;gap:8px;">
+            <div class="profile-dropdown">
+            <div class="profile-toggle" id="profileToggle">
+                <div class="user-avatar">
+                    <i class="fa fa-user-circle"></i>
+                </div>
+                <div class="user-details">
+                    <div class="user-name">{{ current_user.username if current_user.is_authenticated else 'Guest' }}</div>
+                    <div class="user-role">{% if current_user.is_authenticated and current_user.role == 'admin' %}<i class="fa fa-shield"></i>ADMIN{% else %}<i class="fa fa-user"></i>USER{% endif %}</div>
+                </div>
+            </div>
+            <div class="dropdown-menu" id="profileMenu">
+                <div class="dropdown-header">
+                    <div class="dropdown-user-info">
+                        <div class="dropdown-avatar"><i class="fa fa-user-circle"></i></div>
+                        <div class="dropdown-username">{{ current_user.username }}</div>
+                        <div class="dropdown-role">{% if current_user.role=='admin' %}ADMIN{% else %}USER{% endif %}</div>
+                    </div>
+                </div>
+                <div style="padding:16px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                        <div style="font-weight:600; color:#dbe5ff;">Email 2FA</div>
+                        <div>
+                            <label style="display:flex; align-items:center; gap:8px;">
+                                <input type="checkbox" id="profile-2fa-checkbox" {% if two_fa_enabled is defined and two_fa_enabled %}checked{% endif %} />
+                                <span style="color:#bfc7e8; font-size:13px;">Enable</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div style="margin-top:12px; display:flex; flex-direction: column; gap:8px;">
+                        <button id="save-2fa-btn" class="dropdown-logout" style="width:100%; padding:8px 12px;">Save</button>
+                        <a href="{{ url_for('logout') }}" class="dropdown-logout" style="background:rgba(255,102,102,0.2); color:#ff6666; border:1px solid rgba(255,102,102,0.3); text-align:center;">Logout</a>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <a id="debugProfileBtn" href="{{ url_for('profile') }}" style="background:transparent;border:1px solid rgba(125,149,230,0.12);color:#fff;padding:8px 10px;border-radius:6px;cursor:pointer;text-decoration:none;">Profile</a>
+        </div>
+    </div>
+</nav>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    const toggle = document.getElementById('profileToggle');
+    const menu = document.getElementById('profileMenu');
+    if (toggle && menu) {
+        toggle.addEventListener('click', () => menu.classList.toggle('active'));
+        document.addEventListener('click', (e)=>{ if (!toggle.contains(e.target) && !menu.contains(e.target)) menu.classList.remove('active'); });
+    }
+    const debugBtn = document.getElementById('debugProfileBtn');
+    if (debugBtn && menu) {
+        debugBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.classList.toggle('active'); });
+    }
+    const saveBtn = document.getElementById('save-2fa-btn');
+    const checkbox = document.getElementById('profile-2fa-checkbox');
+    if (saveBtn && checkbox) {
+        saveBtn.addEventListener('click', async (e)=>{
+            e.preventDefault();
+            const enable = checkbox.checked;
+            try {
+                const res = await fetch('/profile/2fa', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ enable }) });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    alert('2FA setting updated successfully! Please refresh to see the change.');
+                    menu.classList.remove('active');
+                    // Reload page after a short delay to show updated state
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 500);
+                } else {
+                    alert(data.message || 'Failed to update 2FA');
+                }
+            } catch (err) { console.error('2FA update error', err); alert('Network error'); }
+        });
+    }
+    
+    // Mobile menu toggle
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const sidebar = document.querySelector('.sidebar');
+    const sidebarOverlay = document.querySelector('.sidebar-overlay');
+    
+    if (mobileMenuToggle && sidebar) {
+        // Create overlay if it doesn't exist
+        if (!sidebarOverlay) {
+            const overlay = document.createElement('div');
+            overlay.className = 'sidebar-overlay';
+            document.body.appendChild(overlay);
+            overlay.addEventListener('click', () => {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            });
+        }
+        
+        mobileMenuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+            const overlay = document.querySelector('.sidebar-overlay');
+            if (overlay) {
+                overlay.classList.toggle('active');
+            }
+        });
+    }
+});
+</script>
+<div class="sidebar-overlay"></div>

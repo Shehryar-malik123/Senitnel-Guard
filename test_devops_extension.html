@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel Guard - Extension Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #1a1a2e 100%);
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .container {
+            background: rgba(0,0,0,0.8);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border: 1px solid rgba(0,212,255,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #00d4ff;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0,212,255,0.5);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #b0b0b0;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .test-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #00d4ff;
+        }
+
+        .test-section h3 {
+            color: #00d4ff;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .url-list {
+            display: grid;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .url-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .url-item:hover {
+            border-color: #00d4ff;
+            transform: translateX(5px);
+        }
+
+        .url-link {
+            color: #00d4ff;
+            text-decoration: none;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .url-link:hover {
+            text-decoration: underline;
+        }
+
+        .url-expected {
+            color: #888;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-safe { background: #00ff88; }
+        .status-warning { background: #ffaa00; }
+        .status-danger { background: #ff4444; }
+
+        .instructions {
+            background: rgba(255,170,0,0.1);
+            border: 1px solid rgba(255,170,0,0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .instructions h4 {
+            color: #ffaa00;
+            margin-top: 0;
+        }
+
+        .step-list {
+            margin: 15px 0;
+            padding-left: 20px;
+        }
+
+        .step-list li {
+            margin: 8px 0;
+            color: #e0e0e0;
+        }
+
+        .highlight {
+            background: rgba(0,212,255,0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .api-test {
+            background: rgba(0,255,136,0.1);
+            border: 1px solid rgba(0,255,136,0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .api-test h4 {
+            color: #00ff88;
+            margin-top: 0;
+        }
+
+        .code-block {
+            background: rgba(0,0,0,0.7);
+            border: 1px solid rgba(0,212,255,0.3);
+            border-radius: 6px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #00d4ff;
+            overflow-x: auto;
+        }
+
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .test-success {
+            background: rgba(0,255,136,0.2);
+            border: 1px solid rgba(0,255,136,0.3);
+            color: #00ff88;
+        }
+
+        .test-error {
+            background: rgba(255,68,68,0.2);
+            border: 1px solid rgba(255,68,68,0.3);
+            color: #ff4444;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #00d4ff, #ff6b35);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,212,255,0.3);
+        }
+
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0,212,255,0.2);
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ Sentinel Guard</h1>
+        <div class="subtitle">Real-Time AI Threat Detection Extension Test Suite</div>
+
+        <div class="instructions">
+            <h4>📋 Testing Instructions</h4>
+            <ol class="step-list">
+                <li><strong>Start Flask Backend:</strong> Run <code class="highlight">python demo_app.py</code> in your project directory</li>
+                <li><strong>Load Extension:</strong> Go to <code class="highlight">chrome://extensions</code> → Load unpacked → Select <code class="highlight">SecureBrowserInteraction/frontend/</code></li>
+                <li><strong>Enable Extension:</strong> Make sure "Sentinel Guard" is enabled</li>
+                <li><strong>Test URLs:</strong> Click the links below and check the extension popup for real-time analysis</li>
+                <li><strong>Verify Results:</strong> Each URL should show different risk scores and analysis</li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <h3>🟢 Safe Websites (Should Show Low Risk)</h3>
+            <div class="url-list">
+                <div class="url-item">
+                    <a href="https://google.com" target="_blank" class="url-link">https://google.com</a>
+                    <span class="url-expected"><span class="status-indicator status-safe"></span>Expected: 80-95% Safe</span>
+                </div>
+                <div class="url-item">
+                    <a href="https://github.com" target="_blank" class="url-link">https://github.com</a>
+                    <span class="url-expected"><span class="status-indicator status-safe"></span>Expected: 75-90% Safe</span>
+                </div>
+                <div class="url-item">
+                    <a href="https://stackoverflow.com" target="_blank" class="url-link">https://stackoverflow.com</a>
+                    <span class="url-expected"><span class="status-indicator status-safe"></span>Expected: 80-95% Safe</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🟡 Medium Risk Websites (Should Show Warnings)</h3>
+            <div class="url-list">
+                <div class="url-item">
+                    <a href="http://fake-bank-login.net" target="_blank" class="url-link">http://fake-bank-login.net</a>
+                    <span class="url-expected"><span class="status-indicator status-warning"></span>Expected: 40-70% Warning</span>
+                </div>
+                <div class="url-item">
+                    <a href="https://paypal-secure-update.com" target="_blank" class="url-link">https://paypal-secure-update.com</a>
+                    <span class="url-expected"><span class="status-indicator status-warning"></span>Expected: 30-60% Warning</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔴 High Risk Websites (Should Be Blocked)</h3>
+            <div class="url-list">
+                <div class="url-item">
+                    <a href="http://192.168.1.1/login.php" target="_blank" class="url-link">http://192.168.1.1/login.php</a>
+                    <span class="url-expected"><span class="status-indicator status-danger"></span>Expected: BLOCKED (IP Address)</span>
+                </div>
+                <div class="url-item">
+                    <a href="http://malicious-site.xyz/admin" target="_blank" class="url-link">http://malicious-site.xyz/admin</a>
+                    <span class="url-expected"><span class="status-indicator status-danger"></span>Expected: BLOCKED (Suspicious TLD)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="api-test">
+            <h4>🔧 API Backend Test</h4>
+            <p>Test the Flask backend API directly:</p>
+            <div class="code-block">
+curl -X POST http://127.0.0.1:5002/api/scan-url \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://google.com"}'
+            </div>
+            <button class="btn" id="test-api-btn">Test API Connection</button>
+            <div id="api-result" class="test-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Expected Extension Behavior</h3>
+            <ul class="step-list">
+                <li><strong>Popup Icon:</strong> Click the Sentinel Guard icon in Chrome toolbar</li>
+                <li><strong>Real-Time Analysis:</strong> Each website should show different risk scores</li>
+                <li><strong>Animated Percentage:</strong> Risk score should animate from 0 to final value</li>
+                <li><strong>Security Features:</strong> Detailed breakdown of security analysis</li>
+                <li><strong>Color Coding:</strong> Green (safe), Yellow (warning), Red (danger)</li>
+                <li><strong>Blocking:</strong> High-risk sites redirect to blocked page</li>
+                <li><strong>Refresh:</strong> "Refresh Analysis" button for re-scanning</li>
+            </ul>
+        </div>
+
+        <div class="footer">
+            <p><strong>Sentinel Guard</strong> - AI-Powered Real-Time Threat Detection</p>
+            <p>Built with Flask Backend & Chrome Manifest V3 Extension</p>
+        </div>
+    </div>
+
+    <script>
+        // Test API connection
+        document.getElementById('test-api-btn').addEventListener('click', async () => {
+            const btn = document.getElementById('test-api-btn');
+            const result = document.getElementById('api-result');
+
+            btn.disabled = true;
+            btn.textContent = 'Testing...';
+            result.style.display = 'block';
+            result.className = 'test-result';
+
+            try {
+                const response = await fetch('http://127.0.0.1:5002/api/scan-url', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: 'https://google.com' })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    result.className = 'test-result test-success';
+                    result.innerHTML = `
+                        <strong>✅ API Connection Successful!</strong><br>
+                        Response: ${JSON.stringify(data, null, 2)}
+                    `;
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                result.className = 'test-result test-error';
+                result.innerHTML = `
+                    <strong>❌ API Connection Failed</strong><br>
+                    Error: ${error.message}<br>
+                    Make sure Flask backend is running on port 5002
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Test API Connection';
+            }
+        });
+
+        // Add click tracking for test links
+        document.querySelectorAll('.url-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                console.log('Testing URL:', e.target.href);
+                // Brief delay to allow extension to process
+                setTimeout(() => {
+                    alert('Now click the Sentinel Guard extension icon to see the real-time analysis!');
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>

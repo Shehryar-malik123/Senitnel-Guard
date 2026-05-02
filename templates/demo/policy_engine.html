@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Policy Enforcement Engine Demo - Sentinel Guard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/util.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/main.css') }}">
+    <!-- CRITICAL OVERRIDE: This MUST load after main.css to override button reset -->
+    <style>
+        /* ===== OVERRIDE main.css button reset (line 755-759) ===== */
+        /* main.css has: button { border: none; background: transparent; } */
+        /* We MUST override this with maximum specificity */
+        html body #evaluate-threat-btn,
+        html body button#evaluate-threat-btn,
+        html body #policy-test-form #evaluate-threat-btn,
+        html body #policy-test-form button#evaluate-threat-btn,
+        html body #policy-test-form button[type="submit"]#evaluate-threat-btn,
+        html body .content-card #evaluate-threat-btn,
+        html body .content-card button#evaluate-threat-btn,
+        html body .evaluate-btn#evaluate-threat-btn,
+        html body button.evaluate-btn#evaluate-threat-btn {
+            background: #7d95e6 !important;
+            background-color: #7d95e6 !important;
+            background-image: none !important;
+            border: 2px solid #7d95e6 !important;
+            border-width: 2px !important;
+            border-style: solid !important;
+            border-color: #7d95e6 !important;
+            color: #FFFFFF !important;
+            padding: 12px 24px !important;
+            border-radius: 6px !important;
+            font-weight: 600 !important;
+            font-size: 16px !important;
+            width: 100% !important;
+            cursor: pointer !important;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            margin-top: 20px !important;
+            box-shadow: 0 2px 8px rgba(125, 149, 230, 0.3) !important;
+            z-index: 10 !important;
+            position: relative !important;
+            text-align: center !important;
+            text-transform: none !important;
+            letter-spacing: 0.5px !important;
+            text-shadow: none !important;
+            outline: none !important;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+            transition: all 0.2s ease !important;
+        }
+        
+        html body #evaluate-threat-btn:hover,
+        html body button#evaluate-threat-btn:hover,
+        html body .evaluate-btn#evaluate-threat-btn:hover {
+            background: #5a6fd8 !important;
+            background-color: #5a6fd8 !important;
+            border-color: #5a6fd8 !important;
+            transform: translateY(-1px) !important;
+            box-shadow: 0 4px 12px rgba(125, 149, 230, 0.4) !important;
+        }
+        
+        html body #evaluate-threat-btn:active,
+        html body button#evaluate-threat-btn:active,
+        html body .evaluate-btn#evaluate-threat-btn:active {
+            transform: translateY(0) !important;
+            box-shadow: 0 2px 4px rgba(125, 149, 230, 0.3) !important;
+        }
+        
+        /* ===== OVERRIDE input styles ===== */
+        body #test-url,
+        body input#test-url,
+        body #policy-test-form #test-url,
+        body #policy-test-form input#test-url,
+        body .content-card #test-url,
+        body .content-card input#test-url,
+        html body #test-url {
+            background-color: #FFFFFF !important;
+            border: 3px solid #7d95e6 !important;
+            border-width: 3px !important;
+            border-style: solid !important;
+            border-color: #7d95e6 !important;
+            color: #0c1858 !important;
+            -webkit-text-fill-color: #0c1858 !important;
+            caret-color: #0c1858 !important;
+            padding: 14px 18px !important;
+            border-radius: 8px !important;
+            font-size: 16px !important;
+            font-weight: 600 !important;
+            width: 100% !important;
+            outline: none !important;
+        }
+        
+        body #test-url:focus,
+        body input#test-url:focus {
+            background-color: #FFFFFF !important;
+            border: 4px solid #7d95e6 !important;
+            border-width: 4px !important;
+            color: #0c1858 !important;
+            -webkit-text-fill-color: #0c1858 !important;
+            caret-color: #0c1858 !important;
+            box-shadow: 0 0 25px rgba(125, 149, 230, 0.8) !important;
+            outline: none !important;
+        }
+        
+        body #test-url::placeholder {
+            color: #7d95e6 !important;
+            opacity: 0.7 !important;
+        }
+    </style>
+    <style>
+        /* Form Input Styling - Enhanced visibility */
+        .content-card .form-control,
+        .content-card input[type="url"],
+        .content-card input[type="text"],
+        #test-url {
+            background-color: rgba(255, 255, 255, 0.3) !important;
+            border: 3px solid #7d95e6 !important;
+            border-radius: 5px !important;
+            color: #FFFFFF !important;
+            padding: 12px 15px !important;
+            font-size: 15px !important;
+            font-weight: 500 !important;
+            width: 100% !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+            caret-color: #FFFFFF !important;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+        }
+        
+        .content-card .form-control::placeholder,
+        .content-card input::placeholder,
+        #test-url::placeholder {
+            color: #dbe5ff !important;
+            opacity: 1 !important;
+            font-weight: 400 !important;
+        }
+        
+        .content-card .form-control:focus,
+        .content-card input:focus,
+        #test-url:focus {
+            outline: none !important;
+            border-color: #7d95e6 !important;
+            border-width: 3px !important;
+            background-color: rgba(255, 255, 255, 0.35) !important;
+            box-shadow: 0 0 20px rgba(125, 149, 230, 0.6) !important;
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+            caret-color: #FFFFFF !important;
+        }
+        
+        .content-card input[type="url"]:not(:placeholder-shown),
+        .content-card input[type="text"]:not(:placeholder-shown),
+        #test-url:not(:placeholder-shown) {
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+            font-weight: 500 !important;
+        }
+        
+        .content-card label {
+            color: #FFFFFF !important;
+            font-weight: 600 !important;
+            margin-bottom: 8px !important;
+            display: block !important;
+            font-size: 14px !important;
+        }
+        
+        /* Button Styling - Maximum specificity */
+        .content-card .btn-demo,
+        .content-card button.btn-demo,
+        .content-card .btn.btn-demo,
+        #policy-test-form .btn-demo,
+        #policy-test-form button.btn-demo,
+        #policy-test-form .btn.btn-demo,
+        button[type="submit"].btn-demo,
+        .btn-demo,
+        button.btn-demo,
+        .btn.btn-demo {
+            background: linear-gradient(to left, #7d95e6, #0c1858) !important;
+            border: 2px solid rgba(125, 149, 230, 0.5) !important;
+            color: #FFFFFF !important;
+            padding: 15px 25px !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+            font-size: 16px !important;
+            width: 100% !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            margin-top: 15px !important;
+            margin-bottom: 0 !important;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2) !important;
+            z-index: 10 !important;
+            position: relative !important;
+        }
+        
+        .content-card .btn-demo:hover,
+        .content-card button.btn-demo:hover,
+        .content-card .btn.btn-demo:hover,
+        #policy-test-form .btn-demo:hover,
+        #policy-test-form button.btn-demo:hover,
+        #policy-test-form .btn.btn-demo:hover,
+        button[type="submit"].btn-demo:hover,
+        .btn-demo:hover,
+        button.btn-demo:hover,
+        .btn.btn-demo:hover {
+            background: linear-gradient(to left, #0c1858, #7d95e6) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 12px rgba(125, 149, 230, 0.5) !important;
+            color: #FFFFFF !important;
+            border-color: rgba(125, 149, 230, 0.8) !important;
+        }
+        
+        .btn-demo i,
+        button.btn-demo i,
+        .btn.btn-demo i {
+            color: #FFFFFF !important;
+            margin-right: 8px !important;
+        }
+        
+        /* Rules Display Styling */
+        .rules-display {
+            background: rgba(12, 24, 88, 0.95) !important;
+            border-radius: 12px !important;
+            padding: 25px !important;
+            margin-bottom: 25px !important;
+            border: 1px solid rgba(125, 149, 230, 0.2) !important;
+            color: #FFFFFF !important;
+        }
+        
+        .rules-display h5 {
+            color: #FFFFFF !important;
+            font-weight: 600 !important;
+            margin-bottom: 20px !important;
+        }
+        
+        .rules-display * {
+            color: #FFFFFF !important;
+        }
+        
+        .rule-item {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid rgba(125, 149, 230, 0.3) !important;
+            border-radius: 8px !important;
+            padding: 18px !important;
+            margin-bottom: 12px !important;
+            color: #FFFFFF !important;
+        }
+        
+        .rule-item * {
+            color: #FFFFFF !important;
+        }
+        
+        .rule-item strong {
+            color: #FFFFFF !important;
+            font-weight: 600 !important;
+        }
+        
+        .rule-item .text-muted {
+            color: #dbe5ff !important;
+        }
+        
+        /* Test Result Styling - Enhanced with better separation and prominence */
+        .test-result {
+            margin-top: 30px !important;
+            margin-bottom: 25px !important;
+            padding: 35px !important;
+            border-radius: 15px !important;
+            display: none;
+            border: 4px solid !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(0, 0, 0, 0.1) !important;
+            position: relative !important;
+            backdrop-filter: blur(10px) !important;
+            width: 100% !important;
+        }
+        
+        /* Override display when shown */
+        .test-result.show,
+        .test-result[style*="display: block"],
+        .test-result[style*="display:block"] {
+            display: block !important;
+        }
+        
+        .result-success {
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.4), rgba(34, 197, 94, 0.3)) !important;
+            border-color: #28a745 !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.5), inset 0 0 20px rgba(40, 167, 69, 0.2) !important;
+        }
+        
+        .result-violation {
+            background: #dc3545 !important;
+            background-color: #dc3545 !important;
+            border-color: #FFFFFF !important;
+            color: #FFFFFF !important;
+            border-width: 5px !important;
+            box-shadow: 0 15px 40px rgba(220, 53, 69, 0.9), 0 0 60px rgba(220, 53, 69, 0.6), inset 0 0 30px rgba(255, 255, 255, 0.1) !important;
+            animation: pulse-red 2s infinite !important;
+            margin-top: 40px !important;
+            margin-bottom: 30px !important;
+        }
+        
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 12px 35px rgba(220, 53, 69, 0.6), 0 0 50px rgba(220, 53, 69, 0.3), inset 0 0 25px rgba(220, 53, 69, 0.2); }
+            50% { box-shadow: 0 12px 40px rgba(220, 53, 69, 0.8), 0 0 60px rgba(220, 53, 69, 0.5), inset 0 0 30px rgba(220, 53, 69, 0.3); }
+        }
+        
+        .result-quarantine {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.5), rgba(255, 170, 0, 0.4)) !important;
+            border-color: #ffc107 !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 10px 30px rgba(255, 193, 7, 0.5), inset 0 0 20px rgba(255, 193, 7, 0.2) !important;
+        }
+        
+        .test-result h5 {
+            font-size: 24px !important;
+            font-weight: 800 !important;
+            margin-bottom: 25px !important;
+            color: #FFFFFF !important;
+            padding-bottom: 20px !important;
+            border-bottom: 3px solid rgba(255, 255, 255, 0.4) !important;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important;
+            letter-spacing: 0.5px !important;
+        }
+        
+        .test-result h5 i {
+            margin-right: 12px !important;
+            font-size: 26px !important;
+        }
+        
+        .test-result p {
+            margin-bottom: 15px !important;
+            font-size: 16px !important;
+            line-height: 1.8 !important;
+            color: #FFFFFF !important;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+        }
+        
+        .test-result strong {
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+            font-size: 17px !important;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
+        }
+        
+        .test-result .row {
+            margin-top: 20px !important;
+            padding-top: 20px !important;
+            border-top: 2px solid rgba(255, 255, 255, 0.2) !important;
+        }
+        
+        .incident-alert {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.3), rgba(255, 170, 0, 0.2)) !important;
+            border: 3px solid #ffc107 !important;
+            border-radius: 10px !important;
+            padding: 20px !important;
+            margin-top: 20px !important;
+            margin-bottom: 20px !important;
+            display: none !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 6px 12px rgba(255, 193, 7, 0.3) !important;
+        }
+        
+        .incident-alert i {
+            color: #ffc107 !important;
+            margin-right: 10px !important;
+            font-size: 18px !important;
+        }
+        
+        .incident-alert strong {
+            color: #FFFFFF !important;
+            font-weight: 600 !important;
+        }
+        
+        /* Small text styling */
+        .content-card small {
+            color: #dbe5ff !important;
+        }
+        
+        .content-card .text-muted {
+            color: #999999 !important;
+        }
+        
+        /* Range slider styling */
+        .form-control-range {
+            width: 100% !important;
+            margin: 10px 0 !important;
+        }
+        
+        /* Score display */
+        #score-display {
+            color: #FFFFFF !important;
+            font-weight: bold !important;
+        }
+        
+        /* Badge styling */
+        .rule-item .badge {
+            background: rgba(125, 149, 230, 0.3) !important;
+            color: #FFFFFF !important;
+            padding: 4px 8px !important;
+            border-radius: 4px !important;
+            font-weight: 600 !important;
+        }
+        
+        .rule-item .badge-danger {
+            background: rgba(220, 53, 69, 0.5) !important;
+            color: #FFFFFF !important;
+        }
+        
+        .rule-item .badge-warning {
+            background: rgba(255, 193, 7, 0.5) !important;
+            color: #000000 !important;
+        }
+        
+        .rule-item .badge-info {
+            background: rgba(23, 162, 184, 0.5) !important;
+            color: #FFFFFF !important;
+        }
+    </style>
+    <!-- Additional inline styles to override Bootstrap -->
+    <style>
+        /* Professional button styling - Maximum specificity */
+        html body #evaluate-threat-btn,
+        html body .evaluate-btn#evaluate-threat-btn,
+        html body #policy-test-form #evaluate-threat-btn,
+        html body #policy-test-form .evaluate-btn#evaluate-threat-btn,
+        html body button#evaluate-threat-btn.evaluate-btn {
+            background: #7d95e6 !important;
+            background-color: #7d95e6 !important;
+            border: 2px solid #7d95e6 !important;
+            color: #FFFFFF !important;
+            padding: 12px 24px !important;
+            border-radius: 6px !important;
+            font-weight: 600 !important;
+            font-size: 16px !important;
+            width: 100% !important;
+            cursor: pointer !important;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            margin-top: 20px !important;
+            margin-bottom: 0 !important;
+            box-shadow: 0 2px 8px rgba(125, 149, 230, 0.3) !important;
+            z-index: 10 !important;
+            position: relative !important;
+            text-align: center !important;
+            line-height: 1.5 !important;
+            text-decoration: none !important;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+            text-transform: none !important;
+            letter-spacing: 0.5px !important;
+            text-shadow: none !important;
+            transition: all 0.2s ease !important;
+        }
+        
+        html body #evaluate-threat-btn:hover,
+        html body .evaluate-btn#evaluate-threat-btn:hover,
+        html body button#evaluate-threat-btn.evaluate-btn:hover {
+            background: #5a6fd8 !important;
+            background-color: #5a6fd8 !important;
+            border-color: #5a6fd8 !important;
+            color: #FFFFFF !important;
+            transform: translateY(-1px) !important;
+            box-shadow: 0 4px 12px rgba(125, 149, 230, 0.4) !important;
+        }
+        
+        html body #evaluate-threat-btn:active,
+        html body .evaluate-btn#evaluate-threat-btn:active,
+        html body button#evaluate-threat-btn.evaluate-btn:active {
+            transform: translateY(0) !important;
+            box-shadow: 0 2px 4px rgba(125, 149, 230, 0.3) !important;
+        }
+        
+        html body #evaluate-threat-btn i,
+        html body .evaluate-btn#evaluate-threat-btn i,
+        html body button#evaluate-threat-btn.evaluate-btn i {
+            color: #FFFFFF !important;
+            margin-right: 8px !important;
+            font-size: 16px !important;
+        }
+        
+        /* Force input text visibility - ULTRA ENHANCED */
+        #test-url,
+        #test-url.form-control,
+        input#test-url {
+            background-color: #FFFFFF !important;
+            border: 3px solid #7d95e6 !important;
+            color: #0c1858 !important;
+            -webkit-text-fill-color: #0c1858 !important;
+            caret-color: #0c1858 !important;
+            font-weight: 600 !important;
+            font-size: 16px !important;
+            padding: 14px 18px !important;
+            width: 100% !important;
+            border-radius: 8px !important;
+        }
+        
+        #test-url:focus,
+        #test-url.form-control:focus,
+        input#test-url:focus {
+            background-color: #FFFFFF !important;
+            border-color: #7d95e6 !important;
+            border-width: 4px !important;
+            color: #0c1858 !important;
+            -webkit-text-fill-color: #0c1858 !important;
+            caret-color: #0c1858 !important;
+            box-shadow: 0 0 25px rgba(125, 149, 230, 0.8) !important;
+            outline: none !important;
+        }
+        
+        #test-url::placeholder {
+            color: #7d95e6 !important;
+            opacity: 0.7 !important;
+            font-weight: 500 !important;
+        }
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+    <div class="main-wrapper">
+        {% include '_sidebar.html' %}
+        <div class="page-container" style="margin-left: 260px; padding: 20px; width: calc(100% - 260px);">
+        <div class="page-header">
+            <h1><i class="fa fa-shield"></i> Policy Enforcement Engine Demo</h1>
+            <p>Real-time demonstration of threat evaluation against security policies</p>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="content-card">
+                    <h4><i class="fa fa-search"></i> Policy Evaluation Test</h4>
+                    <p>Test how the Policy Enforcement Engine evaluates different threats against security rules.</p>
+
+                    <form id="policy-test-form">
+                        <div class="form-group">
+                            <label for="test-url">URL to Test:</label>
+                            <input type="url" class="form-control" id="test-url" placeholder="https://example.com" required autocomplete="off" style="background-color: #FFFFFF !important; border: 3px solid #7d95e6 !important; color: #0c1858 !important; padding: 14px 18px !important; font-size: 16px !important; font-weight: 600 !important; width: 100% !important; border-radius: 8px !important; -webkit-text-fill-color: #0c1858 !important; caret-color: #0c1858 !important;">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="threat-score">Threat Score (0-100):</label>
+                            <input type="range" class="form-control-range" id="threat-score" min="0" max="100" value="50" step="5">
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">Low Risk (0)</small>
+                                <span id="score-display" class="font-weight-bold">50</span>
+                                <small class="text-muted">High Risk (100)</small>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="user-agent">User Agent:</label>
+                            <input type="text" class="form-control" id="user-agent" value="Mozilla/5.0 (Demo Browser)" readonly>
+                        </div>
+
+                        <button type="submit" id="evaluate-threat-btn" class="evaluate-btn" style="background: #7d95e6 !important; background-color: #7d95e6 !important; border: 2px solid #7d95e6 !important; color: #FFFFFF !important; padding: 12px 24px !important; border-radius: 6px !important; font-weight: 600 !important; font-size: 16px !important; width: 100% !important; cursor: pointer !important; display: block !important; margin-top: 20px !important; box-shadow: 0 2px 8px rgba(125, 149, 230, 0.3) !important; text-transform: none !important; letter-spacing: 0.5px !important; text-shadow: none !important; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important; transition: all 0.2s ease !important;">
+                            <i class="fa fa-play"></i> Evaluate Threat
+                        </button>
+                    </form>
+
+                    <!-- Result block appears here, directly under the form -->
+                    <div id="test-result" class="test-result" style="display: none;"></div>
+                    <div id="incident-alert" class="incident-alert">
+                        <i class="fa fa-exclamation-triangle"></i>
+                        <strong>Incident Created!</strong> A security incident has been logged due to policy violation.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="rules-display">
+                    <h5><i class="fa fa-list"></i> Active Security Rules</h5>
+                    <div id="rules-list">
+                        <div class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <p>Loading rules...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <h5><i class="fa fa-line-chart"></i> System Statistics</h5>
+                    <div id="system-stats">
+                        <div class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <p>Loading statistics...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{{ url_for('demo_system_overview') }}" class="btn btn-secondary">
+                <i class="fa fa-arrow-left"></i> Back to System Overview
+            </a>
+            <a href="{{ url_for('demo_incident_monitor') }}" class="btn btn-primary">
+                <i class="fa fa-arrow-right"></i> Next: Incident Monitoring Demo
+            </a>
+        </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+
+    <script>
+        // Apply styles efficiently without infinite loops
+        (function() {
+            let stylesApplied = false;
+            let observerActive = false;
+            
+            const styleButton = function() {
+                const btn = document.getElementById('evaluate-threat-btn');
+                if (btn && !observerActive) {
+                    observerActive = true; // Prevent recursive calls
+                    const btnStyle = 'background: #7d95e6 !important; background-color: #7d95e6 !important; background-image: none !important; border: 2px solid #7d95e6 !important; border-width: 2px !important; border-style: solid !important; border-color: #7d95e6 !important; color: #FFFFFF !important; padding: 12px 24px !important; border-radius: 6px !important; font-weight: 600 !important; font-size: 16px !important; width: 100% !important; cursor: pointer !important; display: block !important; visibility: visible !important; opacity: 1 !important; margin-top: 20px !important; box-shadow: 0 2px 8px rgba(125, 149, 230, 0.3) !important; z-index: 10 !important; position: relative !important; text-align: center !important; text-transform: none !important; letter-spacing: 0.5px !important; text-shadow: none !important; outline: none !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; transition: all 0.2s ease !important;';
+                    
+                    btn.style.cssText = btnStyle;
+                    
+                    const icon = btn.querySelector('i');
+                    if (icon) {
+                        icon.style.color = '#FFFFFF';
+                        icon.style.marginRight = '8px';
+                        icon.style.fontSize = '16px';
+                    }
+                    observerActive = false;
+                }
+            };
+            
+            const styleInput = function() {
+                const input = document.getElementById('test-url');
+                if (input && !observerActive) {
+                    observerActive = true; // Prevent recursive calls
+                    const inputStyle = 'background-color: #FFFFFF !important; border: 3px solid #7d95e6 !important; border-width: 3px !important; border-style: solid !important; border-color: #7d95e6 !important; color: #0c1858 !important; -webkit-text-fill-color: #0c1858 !important; caret-color: #0c1858 !important; padding: 14px 18px !important; border-radius: 8px !important; font-size: 16px !important; font-weight: 600 !important; width: 100% !important; outline: none !important;';
+                    
+                    input.style.cssText = inputStyle;
+                    
+                    // Only add event listeners once
+                    if (!input.hasAttribute('data-styled')) {
+                        input.setAttribute('data-styled', 'true');
+                        input.addEventListener('input', function() {
+                            this.style.cssText = inputStyle;
+                            this.style.color = '#0c1858';
+                            this.style.webkitTextFillColor = '#0c1858';
+                            this.style.backgroundColor = '#FFFFFF';
+                        });
+                        input.addEventListener('focus', function() {
+                            this.style.cssText = inputStyle.replace('border: 3px', 'border: 4px') + ' box-shadow: 0 0 25px rgba(125, 149, 230, 0.8) !important;';
+                        });
+                        input.addEventListener('blur', function() {
+                            this.style.cssText = inputStyle;
+                        });
+                    }
+                    observerActive = false;
+                }
+            };
+            
+            const applyStyles = function() {
+                if (!stylesApplied) {
+                    styleButton();
+                    styleInput();
+                }
+            };
+            
+            // Apply styles when DOM is ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function() {
+                    applyStyles();
+                    stylesApplied = true;
+                });
+            } else {
+                applyStyles();
+                stylesApplied = true;
+            }
+            
+            // Apply once more after a short delay to ensure styles are set
+            setTimeout(function() {
+                if (!stylesApplied) {
+                    applyStyles();
+                    stylesApplied = true;
+                }
+            }, 100);
+        })();
+        
+        $(document).ready(function() {
+            // Update score display
+            $('#threat-score').on('input', function() {
+                $('#score-display').text($(this).val());
+            });
+
+            // Load initial data
+            loadRules();
+            loadSystemStats();
+
+            // Handle form submission
+            $('#policy-test-form').on('submit', function(e) {
+                e.preventDefault();
+                evaluateThreat();
+            });
+
+            function loadRules() {
+                $.get('/api/demo/policy-rules')
+                    .done(function(data) {
+                        if (data.success) {
+                            displayRules(data.rules);
+                        } else {
+                            $('#rules-list').html('<p class="text-danger">Error loading rules</p>');
+                        }
+                    })
+                    .fail(function() {
+                        $('#rules-list').html('<p class="text-danger">Failed to load rules</p>');
+                    });
+            }
+
+            function displayRules(rules) {
+                let html = '';
+                rules.forEach(function(rule, index) {
+                    const priority = rule.priority || 999;
+                    const severity = rule.action ? rule.action.severity : 'unknown';
+                    const severityClass = severity === 'high' ? 'danger' :
+                                        severity === 'medium' ? 'warning' : 'info';
+
+                    html += `
+                        <div class="rule-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong>${rule.name}</strong>
+                                    <br>
+                                    <small class="text-muted">
+                                        ${rule.condition.type}: ${rule.condition.operator || ''} ${rule.condition.value || ''}
+                                    </small>
+                                </div>
+                                <div>
+                                    <span class="badge badge-${severityClass}">${severity.toUpperCase()}</span>
+                                    <br>
+                                    <small class="text-muted">Priority: ${priority}</small>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                $('#rules-list').html(html);
+            }
+
+            function loadSystemStats() {
+                $.get('/api/demo/system-stats')
+                    .done(function(data) {
+                        if (data.success) {
+                            displaySystemStats(data);
+                        } else {
+                            $('#system-stats').html('<p class="text-danger">Error loading statistics</p>');
+                        }
+                    })
+                    .fail(function() {
+                        $('#system-stats').html('<p class="text-danger">Failed to load statistics</p>');
+                    });
+            }
+
+            function displaySystemStats(data) {
+                const policyStats = data.policy_engine;
+                const incidentStats = data.incident_monitoring;
+                const realtimeStats = data.real_time;
+
+                const html = `
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="mb-3">
+                                <h6>Policy Rules</h6>
+                                <span class="h4 text-primary">${policyStats.rules_count}</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="mb-3">
+                                <h6>Total Incidents</h6>
+                                <span class="h4 text-warning">${incidentStats.total_incidents}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="mb-3">
+                                <h6>MongoDB Status</h6>
+                                <span class="badge badge-${policyStats.mongodb_available ? 'success' : 'warning'}">
+                                    ${policyStats.mongodb_available ? 'Connected' : 'In-Memory'}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="mb-3">
+                                <h6>Response Playbooks</h6>
+                                <span class="h5 text-info">${incidentStats.response_playbooks}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                $('#system-stats').html(html);
+            }
+
+            function evaluateThreat() {
+                const formData = {
+                    url: $('#test-url').val(),
+                    threat_score: parseInt($('#threat-score').val()),
+                    user_agent: $('#user-agent').val(),
+                    source_ip: '192.168.1.100'
+                };
+
+                // Show loading state immediately
+                const loadingHtml = `
+                    <div class="text-center" style="padding: 40px;">
+                        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem; border-color: #7d95e6 !important; border-right-color: transparent !important;">
+                            <span class="sr-only">Loading...</span>
+                        </div>
+                        <h5 style="margin-top: 20px; color: #FFFFFF !important;">Evaluating Threat...</h5>
+                        <p style="color: #dbe5ff !important; margin-top: 10px;">Please wait while we analyze the threat against security policies</p>
+                    </div>
+                `;
+                
+                const resultDiv = $('#test-result');
+                // Clear any previous content and show loading
+                resultDiv.removeClass()
+                    .addClass('test-result show')
+                    .html(loadingHtml)
+                    .css({
+                        'display': 'block !important',
+                        'background': 'linear-gradient(135deg, rgba(125, 149, 230, 0.4), rgba(12, 24, 88, 0.5))',
+                        'border': '2px solid #7d95e6',
+                        'border-color': '#7d95e6',
+                        'color': '#FFFFFF',
+                        'padding': '35px',
+                        'border-radius': '15px',
+                        'margin-top': '30px',
+                        'margin-bottom': '25px',
+                        'width': '100%',
+                        'visibility': 'visible',
+                        'opacity': '1'
+                    })
+                    .show();
+                
+                // Force display
+                resultDiv[0].style.setProperty('display', 'block', 'important');
+                
+                // Scroll to result block smoothly after a brief delay to ensure it's rendered
+                setTimeout(function() {
+                    if (resultDiv.length && resultDiv.offset()) {
+                        $('html, body').animate({
+                            scrollTop: resultDiv.offset().top - 100
+                        }, 500);
+                    }
+                }, 100);
+                
+                $('#incident-alert').hide();
+
+                $.ajax({
+                    url: '/api/demo/policy-evaluate',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(formData),
+                    success: function(data) {
+                        if (data.success) {
+                            displayTestResult(data);
+                            // Scroll to result again after it's displayed
+                            setTimeout(function() {
+                                $('html, body').animate({
+                                    scrollTop: resultDiv.offset().top - 100
+                                }, 300);
+                            }, 100);
+                        } else {
+                            showError('Evaluation failed: ' + data.error);
+                        }
+                    },
+                    error: function() {
+                        showError('Network error occurred');
+                    }
+                });
+            }
+
+            function formatViolationReason(rule, threatData) {
+                const condition = rule.condition || {};
+                const conditionType = condition.type;
+                const ruleName = rule.name || 'Unknown Rule';
+                
+                let reason = '';
+                let conditionText = '';
+                
+                if (conditionType === 'threat_score') {
+                    const operator = condition.operator || '>';
+                    const value = condition.value || 0;
+                    const actualScore = threatData.threat_score || 0;
+                    conditionText = `Threat Score ${operator} ${value}`;
+                    reason = `Threat score of ${actualScore} violates the rule: ${conditionText}`;
+                } else if (conditionType === 'url_pattern') {
+                    const pattern = condition.pattern || condition.value || '';
+                    conditionText = `URL matches pattern: ${pattern}`;
+                    reason = `URL "${threatData.url}" matches the blocked pattern: ${pattern}`;
+                } else if (conditionType === 'ip_address') {
+                    const ip = condition.value || '';
+                    conditionText = `IP Address: ${ip}`;
+                    reason = `Source IP matches blocked address: ${ip}`;
+                } else {
+                    conditionText = JSON.stringify(condition);
+                    reason = `Rule condition matched: ${conditionText}`;
+                }
+                
+                return {
+                    ruleName: ruleName,
+                    reason: reason,
+                    condition: conditionText,
+                    severity: (rule.action || {}).severity || 'medium',
+                    priority: rule.priority || 999
+                };
+            }
+
+            function displayTestResult(data) {
+                const result = data.result;
+                const threatData = data.threat_data;
+
+                let resultClass = 'result-success';
+                let icon = 'check-circle';
+                let title = 'Threat Allowed';
+                let violationReasonsHtml = '';
+
+                if (result.decision === 'VIOLATION') {
+                    resultClass = 'result-violation';
+                    icon = 'times-circle';
+                    title = 'Policy Violation - Threat Blocked';
+                    
+                    // Build violation reasons from matched rules
+                    if (result.matched_rules && result.matched_rules.length > 0) {
+                        violationReasonsHtml = '<div style="margin-top: 25px; padding-top: 25px; border-top: 2px solid rgba(255, 255, 255, 0.3);"><h6 style="color: #FFFFFF; font-weight: 700; margin-bottom: 15px;"><i class="fa fa-exclamation-triangle"></i> Violation Reasons:</h6><ul style="list-style: none; padding-left: 0;">';
+                        
+                        // Sort rules by priority
+                        const sortedRules = [...result.matched_rules].sort((a, b) => (a.priority || 999) - (b.priority || 999));
+                        
+                        sortedRules.forEach((rule, index) => {
+                            const violationInfo = formatViolationReason(rule, threatData);
+                            const severityBadge = violationInfo.severity === 'high' ? 'danger' : 
+                                                  violationInfo.severity === 'medium' ? 'warning' : 'info';
+                            
+                            violationReasonsHtml += `
+                                <li style="margin-bottom: 15px; padding: 15px; background: rgba(255, 255, 255, 0.1); border-radius: 8px; border-left: 4px solid ${violationInfo.severity === 'high' ? '#ff6b6b' : violationInfo.severity === 'medium' ? '#ffd93d' : '#6bcf7f'};">
+                                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                                        <strong style="color: #FFFFFF; font-size: 16px;">${index + 1}. ${violationInfo.ruleName}</strong>
+                                        <span class="badge badge-${severityBadge}" style="background: ${violationInfo.severity === 'high' ? 'rgba(220, 53, 69, 0.8)' : violationInfo.severity === 'medium' ? 'rgba(255, 193, 7, 0.8)' : 'rgba(40, 167, 69, 0.8)'}; color: #FFFFFF; padding: 4px 10px; border-radius: 4px;">${violationInfo.severity.toUpperCase()}</span>
+                                    </div>
+                                    <p style="color: #dbe5ff; margin: 8px 0 5px 0; font-size: 14px; line-height: 1.6;">
+                                        <i class="fa fa-info-circle" style="margin-right: 5px;"></i>
+                                        ${violationInfo.reason}
+                                    </p>
+                                    <small style="color: #b8c5e0; font-size: 12px;">
+                                        <i class="fa fa-filter" style="margin-right: 5px;"></i>
+                                        Condition: ${violationInfo.condition} | Priority: ${violationInfo.priority}
+                                    </small>
+                                </li>
+                            `;
+                        });
+                        
+                        violationReasonsHtml += '</ul></div>';
+                    } else {
+                        violationReasonsHtml = '<div style="margin-top: 20px; padding: 15px; background: rgba(255, 255, 255, 0.1); border-radius: 8px;"><p style="color: #dbe5ff; margin: 0;"><i class="fa fa-info-circle"></i> No specific rule violations identified, but threat was blocked due to policy enforcement.</p></div>';
+                    }
+                } else if (result.decision === 'QUARANTINE') {
+                    resultClass = 'result-quarantine';
+                    icon = 'exclamation-triangle';
+                    title = 'Threat Quarantined - Additional Review Required';
+                    
+                    if (result.matched_rules && result.matched_rules.length > 0) {
+                        violationReasonsHtml = '<div style="margin-top: 25px; padding-top: 25px; border-top: 2px solid rgba(255, 255, 255, 0.3);"><h6 style="color: #FFFFFF; font-weight: 700; margin-bottom: 15px;"><i class="fa fa-exclamation-circle"></i> Warning Reasons:</h6><ul style="list-style: none; padding-left: 0;">';
+                        
+                        result.matched_rules.forEach((rule, index) => {
+                            const violationInfo = formatViolationReason(rule, threatData);
+                            violationReasonsHtml += `
+                                <li style="margin-bottom: 10px; padding: 12px; background: rgba(255, 255, 255, 0.1); border-radius: 8px;">
+                                    <strong style="color: #FFFFFF;">${index + 1}. ${violationInfo.ruleName}</strong>
+                                    <p style="color: #dbe5ff; margin: 5px 0 0 0; font-size: 14px;">${violationInfo.reason}</p>
+                                </li>
+                            `;
+                        });
+                        
+                        violationReasonsHtml += '</ul></div>';
+                    }
+                }
+
+                const html = `
+                    <h5><i class="fa fa-${icon}"></i> ${title}</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Decision:</strong> ${result.decision}</p>
+                            <p><strong>Severity:</strong> ${result.severity ? result.severity.toUpperCase() : 'N/A'}</p>
+                            <p><strong>Threat Score:</strong> ${threatData.threat_score}/100</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Tested URL:</strong> ${threatData.url || 'N/A'}</p>
+                            <p><strong>User Agent:</strong> ${threatData.user_agent || 'N/A'}</p>
+                            <p><strong>Rules Matched:</strong> ${result.matched_rules ? result.matched_rules.length : 0}</p>
+                        </div>
+                    </div>
+                    ${violationReasonsHtml}
+                `;
+
+                const resultDiv = $('#test-result');
+                resultDiv.removeClass()
+                    .addClass(`test-result ${resultClass} show`)
+                    .html(html);
+                
+                // Force apply styles to result block based on type
+                if (resultClass === 'result-violation') {
+                    resultDiv.css({
+                        'background': '#dc3545',
+                        'background-color': '#dc3545',
+                        'border': '5px solid #FFFFFF',
+                        'border-color': '#FFFFFF',
+                        'color': '#FFFFFF',
+                        'padding': '35px',
+                        'border-radius': '15px',
+                        'margin-top': '30px',
+                        'margin-bottom': '25px',
+                        'box-shadow': '0 15px 40px rgba(220, 53, 69, 0.9), 0 0 60px rgba(220, 53, 69, 0.6)',
+                        'position': 'relative',
+                        'z-index': '1000',
+                        'width': '100%',
+                        'visibility': 'visible',
+                        'opacity': '1'
+                    });
+                } else if (resultClass === 'result-success') {
+                    resultDiv.css({
+                        'background': 'linear-gradient(135deg, rgba(40, 167, 69, 0.4), rgba(34, 197, 94, 0.3))',
+                        'border': '3px solid #28a745',
+                        'border-color': '#28a745',
+                        'color': '#FFFFFF',
+                        'padding': '35px',
+                        'border-radius': '15px',
+                        'margin-top': '30px',
+                        'margin-bottom': '25px',
+                        'box-shadow': '0 10px 30px rgba(40, 167, 69, 0.5)',
+                        'width': '100%',
+                        'visibility': 'visible',
+                        'opacity': '1'
+                    });
+                } else {
+                    resultDiv.css({
+                        'background': 'linear-gradient(135deg, rgba(255, 193, 7, 0.5), rgba(255, 170, 0, 0.4))',
+                        'border': '3px solid #ffc107',
+                        'border-color': '#ffc107',
+                        'color': '#FFFFFF',
+                        'padding': '35px',
+                        'border-radius': '15px',
+                        'margin-top': '30px',
+                        'margin-bottom': '25px',
+                        'box-shadow': '0 10px 30px rgba(255, 193, 7, 0.5)',
+                        'width': '100%',
+                        'visibility': 'visible',
+                        'opacity': '1'
+                    });
+                }
+                
+                // Force display with important
+                resultDiv[0].style.setProperty('display', 'block', 'important');
+                resultDiv.show();
+
+                if (data.incident_created) {
+                    $('#incident-alert').show();
+                    // Refresh stats after a short delay
+                    setTimeout(function() {
+                        loadSystemStats();
+                    }, 1000);
+                }
+            }
+
+            function showError(message) {
+                const resultDiv = $('#test-result');
+                resultDiv.removeClass()
+                    .addClass('test-result result-violation show')
+                    .html(`<h5><i class="fa fa-exclamation-triangle"></i> Error</h5><p>${message}</p>`)
+                    .css({
+                        'background': '#dc3545',
+                        'background-color': '#dc3545',
+                        'border': '3px solid #FFFFFF',
+                        'border-color': '#FFFFFF',
+                        'color': '#FFFFFF',
+                        'padding': '35px',
+                        'border-radius': '15px',
+                        'margin-top': '30px',
+                        'margin-bottom': '25px',
+                        'width': '100%',
+                        'visibility': 'visible',
+                        'opacity': '1'
+                    });
+                
+                // Force display with important
+                resultDiv[0].style.setProperty('display', 'block', 'important');
+                resultDiv.show();
+                
+                // Scroll to error message
+                setTimeout(function() {
+                    if (resultDiv.length && resultDiv.offset()) {
+                        $('html, body').animate({
+                            scrollTop: resultDiv.offset().top - 100
+                        }, 300);
+                    }
+                }, 100);
+            }
+        });
+    </script>
+</body>
+</html>

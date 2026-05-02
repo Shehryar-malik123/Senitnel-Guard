@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Login - Sentinel Guard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icons/favicon.ico') }}" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-size: calc(1em + 4px);
+            background: linear-gradient(to left, #7d95e6, #0c1858);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+
+        .login-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .login-container {
+            background-color: rgba(12, 24, 88, 0.95);
+            padding: 60px 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo {
+            max-width: 120px;
+            margin: 0 auto 30px;
+        }
+
+        .login-title {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: bold;
+            color: #FFFFFF;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 14px;
+            color: #999999;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            color: #FFFFFF;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #3a4a7a;
+            border-radius: 5px;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input::placeholder {
+            color: #999999;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #7d95e6;
+            background-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 10px rgba(125, 149, 230, 0.3);
+        }
+
+        /* Password Toggle Button */
+        .password-toggle-btn {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #7d95e6;
+            cursor: pointer;
+            font-size: 20px;
+            z-index: 30;
+            padding: 0;
+            width: auto;
+            height: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.3s ease;
+        }
+
+        .password-toggle-btn:hover {
+            color: #a0b8f5;
+        }
+
+        .password-toggle-btn i {
+            line-height: 1;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(to right, #7d95e6, #0c1858);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            background: linear-gradient(to right, #5f7bc4, #1a2870);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(125, 149, 230, 0.4);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .google-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: white;
+            color: #333;
+            border: 2px solid #3a4a7a;
+            border-radius: 5px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .google-btn:hover {
+            background-color: #f8f8f8;
+            border-color: #7d95e6;
+            box-shadow: 0 5px 15px rgba(125, 149, 230, 0.3);
+        }
+
+        .google-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: #666;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background-color: #3a4a7a;
+        }
+
+        .divider span {
+            padding: 0 10px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .alert {
+            margin-bottom: 20px;
+            border-radius: 5px;
+            border: none;
+            padding: 12px 15px;
+            font-size: 14px;
+        }
+
+        .alert-danger {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: #ff6b6b;
+            border-left: 4px solid #dc3545;
+        }
+
+        .alert-success {
+            background-color: rgba(40, 167, 69, 0.2);
+            color: #51cf66;
+            border-left: 4px solid #28a745;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #999;
+            font-size: 13px;
+        }
+
+        .login-footer a {
+            color: #7d95e6;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .spinner-small {
+            display: none;
+            margin-left: 8px;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .login-container {
+                padding: 40px 25px;
+            }
+
+            .login-title {
+                font-size: 24px;
+            }
+
+            .form-group input {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-container">
+            <!-- Title removed - logo only as requested -->
+
+            <div id="alertContainer"></div>
+
+            <!-- Email/Password Login Form -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="email">
+                        <i class="fa fa-envelope" style="margin-right: 8px;"></i>Email Address
+                    </label>
+                    <input type="email" id="email" placeholder="your@email.com" required>
+                    <small id="email-feedback" style="color: #f1a8a8; display: none; margin-top: 4px; font-size: 12px;"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">
+                        <i class="fa fa-lock" style="margin-right: 8px;"></i>Password
+                    </label>
+                    <div style="position: relative;">
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                        <button type="button" id="toggle-password-btn" class="password-toggle-btn" onclick="return false;">
+                            <i class="fa fa-eye"></i>
+                        </button>
+                    </div>
+                    <div style="margin-top: 8px; padding: 10px; background-color: rgba(255,255,255,0.05); border-radius: 6px; border-left: 3px solid #7d95e6; display: none;" id="login-strength-indicator">
+                        <small style="color: #bfc7e8; display: block; margin-bottom: 8px; font-size: 12px;">
+                            <i class="fa fa-lock" style="margin-right: 6px; color: #7d95e6;"></i><strong>Password Requirements:</strong>
+                        </small>
+                        <div style="display: flex; flex-direction: column; gap: 6px;">
+                            <small style="color: #c7cfef; font-size: 11px; display: flex; align-items: center;">
+                                <span id="login-req-length" style="color: #ff6b6b; margin-right: 6px;">✗</span> <i class="fa fa-list" style="margin-right: 4px; font-size: 10px; color: #7d95e6;"></i>Minimum 8 characters
+                            </small>
+                            <small style="color: #c7cfef; font-size: 11px; display: flex; align-items: center;">
+                                <span id="login-req-number" style="color: #ff6b6b; margin-right: 6px;">✗</span> <i class="fa fa-list" style="margin-right: 4px; font-size: 10px; color: #7d95e6;"></i>At least one number (0-9)
+                            </small>
+                            <small style="color: #c7cfef; font-size: 11px; display: flex; align-items: center;">
+                                <span id="login-req-special" style="color: #ff6b6b; margin-right: 6px;">✗</span> <i class="fa fa-list" style="margin-right: 4px; font-size: 10px; color: #7d95e6;"></i>At least one special character (!@#$%^&*)
+                            </small>
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <small style="color: #bfc7e8; display: block; margin-bottom: 4px; font-size: 12px;">
+                                <i class="fa fa-shield" style="margin-right: 6px; color: #7d95e6;"></i><strong>Password Strength:</strong>
+                            </small>
+                            <div style="width: 100%; height: 6px; background-color: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
+                                <div id="login-strength-bar" style="width: 0%; height: 100%; background-color: #ff6b6b; transition: width 0.3s ease; border-radius: 3px;"></div>
+                            </div>
+                            <small id="login-strength-text" style="color: #ff6b6b; font-size: 11px; display: block; margin-top: 4px; text-align: center;">Weak</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group text-right" style="margin-bottom:12px;">
+                    <a href="#" id="forgot-password" style="color:#7d95e6;font-weight:600;font-size:13px;">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="login-btn" id="loginBtn">
+                    Sign In
+                    <span class="spinner-small" id="spinner">
+                        <i class="fa fa-spinner fa-spin"></i>
+                    </span>
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="divider">
+                <span>OR</span>
+            </div>
+
+            <!-- Google Sign-In Button -->
+            <button id="google-signin-btn" type="button" class="google-btn">
+                <i class="fa fa-google" style="font-size: 18px; color: #db4437;"></i>
+                Sign in with Google
+            </button>
+
+            <!-- Footer Links -->
+            <div class="login-footer">
+                <p style="margin-bottom: 0;">
+                    Don't have an account? <a href="{{ url_for('register') }}">Create one here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (Compat version) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        // 🔥 FIREBASE CONFIGURATION (fyp-project10)
+        const firebaseConfig = {
+            apiKey: "AIzaSyCnGuoLFvGPpJipANlw5fn6SqjVF9snEEQ",
+            authDomain: "fyp-project10.firebaseapp.com",
+            projectId: "fyp-project10",
+            storageBucket: "fyp-project10.firebasestorage.app",
+            messagingSenderId: "435182970245",
+            appId: "1:435182970245:web:1d6a5470af7ebf6b6c10ec",
+            measurementId: "G-M98SXNSEZV"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        function showAlert(message, type = 'danger') {
+            const container = document.getElementById('alertContainer');
+            container.innerHTML = `<div class="alert alert-${type}" role="alert">
+                <i class="fa fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}" style="margin-right: 8px;"></i>
+                ${message}
+            </div>`;
+        }
+
+        function setLoading(loading) {
+            document.getElementById('loginBtn').disabled = loading;
+            document.getElementById('google-signin-btn').disabled = loading;
+            document.getElementById('spinner').style.display = loading ? 'inline-block' : 'none';
+        }
+
+        // Forgot password handler: binds immediately so clicking the link works before any form submit
+        (function bindForgotPassword() {
+            try {
+                const forgotLink = document.getElementById('forgot-password');
+                if (!forgotLink) return;
+                forgotLink.addEventListener('click', function(evt) {
+                    evt.preventDefault();
+                    console.log('[AUTH] Forgot password clicked');
+                    let emailInput = document.getElementById('email');
+                    let email = emailInput ? emailInput.value.trim() : '';
+                    if (!email) {
+                        email = prompt('Enter your account email to receive a password reset link:');
+                    }
+                    if (!email) {
+                        showAlert('No email provided. Password reset cancelled.', 'warning');
+                        return;
+                    }
+
+                    // First check if the email is registered
+                    fetch('/api/check-email', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({email: email})
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (!data.exists) {
+                            showAlert('Email not registered. Please create an account first.', 'danger');
+                            return;
+                        }
+                        
+                        // Email is registered, proceed with password reset
+                        firebase.auth().sendPasswordResetEmail(email)
+                            .then(function() {
+                                showAlert('Password reset email sent. Check your inbox (and spam).', 'success');
+                            })
+                            .catch(function(error) {
+                                console.error('Password reset error', error);
+                                const msg = (error && error.message) ? error.message : 'Unable to send password reset email.';
+                                showAlert(msg, 'danger');
+                            });
+                    })
+                    .catch(error => {
+                        console.error('Email check error:', error);
+                        showAlert('Unable to verify email. Please try again.', 'danger');
+                    });
+                });
+            } catch (e) {
+                console.error('Error binding forgot-password handler', e);
+            }
+        })();
+
+        // � PASSWORD STRENGTH VALIDATION FUNCTION FOR LOGIN
+        function checkLoginPasswordStrength(password) {
+            if (!password) {
+                document.getElementById('login-strength-indicator').style.display = 'none';
+                return;
+            }
+            document.getElementById('login-strength-indicator').style.display = 'block';
+            
+            const checks = {
+                length: password.length >= 8,
+                number: /[0-9]/.test(password),
+                special: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)
+            };
+            
+            // Update requirement indicators
+            document.getElementById('login-req-length').textContent = checks.length ? '✓' : '✗';
+            document.getElementById('login-req-length').style.color = checks.length ? '#51cf66' : '#ff6b6b';
+            
+            document.getElementById('login-req-number').textContent = checks.number ? '✓' : '✗';
+            document.getElementById('login-req-number').style.color = checks.number ? '#51cf66' : '#ff6b6b';
+            
+            document.getElementById('login-req-special').textContent = checks.special ? '✓' : '✗';
+            document.getElementById('login-req-special').style.color = checks.special ? '#51cf66' : '#ff6b6b';
+            
+            // Calculate strength
+            const metRequirements = Object.values(checks).filter(v => v).length;
+            let strength = 'Weak';
+            let strengthColor = '#ff6b6b';
+            let strengthWidth = 33;
+            
+            if (metRequirements === 3) {
+                if (password.length >= 12) {
+                    strength = 'Strong';
+                    strengthColor = '#51cf66';
+                    strengthWidth = 100;
+                } else {
+                    strength = 'Normal';
+                    strengthColor = '#ffd93d';
+                    strengthWidth = 66;
+                }
+            } else if (metRequirements === 2) {
+                strength = 'Normal';
+                strengthColor = '#ffd93d';
+                strengthWidth = 66;
+            }
+            
+            document.getElementById('login-strength-bar').style.width = strengthWidth + '%';
+            document.getElementById('login-strength-bar').style.backgroundColor = strengthColor;
+            document.getElementById('login-strength-text').textContent = strength;
+            document.getElementById('login-strength-text').style.color = strengthColor;
+        }
+
+        // �📧 EMAIL VALIDATION FUNCTION
+        function isValidEmail(email) {
+            // RFC 5322 simplified regex pattern for email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email) || email.length > 254) {
+                return false;
+            }
+            
+            // Additional validation: check for invalid patterns like .com.com
+            const domainPart = email.split('@')[1];
+            const domainParts = domainPart.split('.');
+            
+            // Check for double TLDs (e.g., .com.com, .org.org)
+            const commonTlds = ['com', 'org', 'net', 'edu', 'gov', 'mil', 'int', 'co', 'uk', 'de', 'fr', 'in', 'jp', 'cn', 'us', 'ca', 'au', 'nz', 'ie', 'nl', 'be', 'ch', 'se', 'no', 'dk', 'fi', 'pl', 'cz', 'ru', 'br', 'mx', 'za', 'sg', 'hk', 'kr', 'tw', 'th', 'id', 'my', 'ph', 'vn', 'tr', 'sa', 'ae', 'il', 'eg', 'ng', 'pk', 'bd', 'info', 'biz', 'name', 'pro', 'mobi', 'asia', 'tel', 'aero', 'coop', 'museum', 'xxx', 'cat', 'jobs', 'post', 'geo', 'travel', 'io', 'app', 'dev', 'cloud', 'ai'];
+            
+            if (domainParts.length >= 3) {
+                const lastPart = domainParts[domainParts.length - 1].toLowerCase();
+                const secondLastPart = domainParts[domainParts.length - 2].toLowerCase();
+                
+                // Reject if both last and second-to-last are common TLDs (catches .com.com pattern)
+                if (commonTlds.includes(lastPart) && commonTlds.includes(secondLastPart)) {
+                    return false;
+                }
+            }
+            
+            // Reject if domain has too many parts
+            if (domainParts.length > 4) {
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Real-time email validation feedback
+        function setupEmailValidation() {
+            const emailInput = document.getElementById('email');
+            if (!emailInput) return;
+            
+            emailInput.addEventListener('blur', function() {
+                const email = this.value.trim();
+                const feedback = document.getElementById('email-feedback');
+                
+                if (!email) {
+                    feedback.style.display = 'none';
+                    return;
+                }
+                
+                if (!isValidEmail(email)) {
+                    feedback.textContent = '❌ Invalid email format';
+                    feedback.style.display = 'block';
+                    feedback.style.color = '#ff6b6b';
+                } else {
+                    feedback.textContent = '✓ Valid email';
+                    feedback.style.display = 'block';
+                    feedback.style.color = '#51cf66';
+                }
+            });
+            
+            emailInput.addEventListener('input', function() {
+                const feedback = document.getElementById('email-feedback');
+                feedback.style.display = 'none';
+            });
+        }
+
+        // ✉️ EMAIL/PASSWORD LOGIN
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            // Validate email format
+            if (!email) {
+                showAlert('Email address is required.', 'danger');
+                return;
+            }
+
+            if (!isValidEmail(email)) {
+                showAlert('Please enter a valid email address (e.g., user@example.com).', 'danger');
+                return;
+            }
+
+            // Validate password
+            if (!password) {
+                showAlert('Password is required.', 'danger');
+                return;
+            }
+
+            setLoading(true);
+
+            // Forgot password handler: prompts for email and sends Firebase password reset email
+            document.addEventListener('DOMContentLoaded', function() {
+                const forgotLink = document.getElementById('forgot-password');
+                if (forgotLink) {
+                    forgotLink.addEventListener('click', function(evt) {
+                        evt.preventDefault();
+                        let email = document.getElementById('email') ? document.getElementById('email').value : '';
+                        if (!email) {
+                            email = prompt('Enter your account email to receive a password reset link:');
+                        }
+                        if (!email) {
+                            showAlert('No email provided. Password reset cancelled.', 'warning');
+                            return;
+                        }
+
+                        // Validate email format before sending reset
+                        if (!isValidEmail(email)) {
+                            showAlert('Please enter a valid email address.', 'danger');
+                            return;
+                        }
+
+                        // Use Firebase client SDK to send password reset email
+                        firebase.auth().sendPasswordResetEmail(email)
+                            .then(function() {
+                                showAlert('Password reset email sent. Check your inbox (and spam).', 'success');
+                            })
+                            .catch(function(error) {
+                                console.error('Password reset error', error);
+                                // Try to show a friendly message
+                                const msg = (error && error.message) ? error.message : 'Unable to send password reset email.';
+                                showAlert(msg, 'danger');
+                            });
+                    });
+                }
+            });
+
+            try {
+                const result = await auth.signInWithEmailAndPassword(email, password);
+                const idToken = await result.user.getIdToken();
+
+                const response = await fetch('/sessionLogin', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ idToken })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.status === 'success') {
+                    showAlert(`Welcome, ${email}!`, 'success');
+                    setTimeout(() => { window.location.href = data.redirect || '{{ url_for("index") }}'; }, 1000);
+                } else if (response.ok && data.status === '2fa_required') {
+                    showAlert(data.message || 'Two-factor authentication required. A verification code has been sent to your email. Redirecting...', 'info');
+                    setTimeout(() => { window.location.href = data.redirect || '/two_factor'; }, 1500);
+                } else {
+                    showAlert(data.message || 'Login failed. Please try again.', 'danger');
+                    setLoading(false);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                let msg = error.message;
+                if (error.code === 'auth/user-not-found') msg = 'Email not found. Please create an account.';
+                else if (error.code === 'auth/wrong-password') msg = 'Incorrect password.';
+                else if (error.code === 'auth/invalid-email') msg = 'Invalid email address.';
+                showAlert(msg, 'danger');
+                setLoading(false);
+            }
+        }
+
+        // 🔵 GOOGLE SIGN-IN
+        document.getElementById('google-signin-btn').addEventListener('click', function(e) {
+            e.preventDefault();
+            setLoading(true);
+
+            const provider = new firebase.auth.GoogleAuthProvider();
+            
+            // Try popup first, fallback to redirect if blocked
+            auth.signInWithPopup(provider)
+                .then((result) => {
+                        return result.user.getIdToken().then(idToken => {
+                        return fetch('/sessionLogin', {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ idToken })
+                        });
+                    });
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showAlert('Welcome! Redirecting to dashboard...', 'success');
+                        setTimeout(() => { window.location.href = data.redirect || '{{ url_for("index") }}'; }, 1000);
+                    } else if (data.status === '2fa_required') {
+                        showAlert(data.message || 'Two-factor authentication required. A verification code has been sent to your email. Redirecting...', 'info');
+                        setTimeout(() => { window.location.href = data.redirect || '/two_factor'; }, 1500);
+                    } else {
+                        showAlert(data.message || 'Session creation failed', 'danger');
+                        setLoading(false);
+                    }
+                })
+                .catch(err => {
+                    console.error('Popup blocked or error:', err);
+                    
+                    // If popup is blocked, use redirect instead
+                    if (err.code === 'auth/popup-blocked' || err.code === 'auth/popup-closed-by-user') {
+                        showAlert('Using sign-in redirect...', 'success');
+                        auth.signInWithRedirect(provider);
+                    } else {
+                        let errorMsg = 'Google sign-in failed: ' + (err.message || err);
+                        
+                        if (err.code === 'auth/configuration-not-found') {
+                            errorMsg = 'Google sign-in not configured. Please try email/password login.';
+                        } else if (err.code === 'auth/cancelled-popup-request') {
+                            errorMsg = 'Sign-in cancelled. Please try again.';
+                        }
+                        
+                        showAlert(errorMsg, 'danger');
+                        setLoading(false);
+                    }
+                });
+        });
+
+        // Handle redirect result when user returns from Google
+        auth.getRedirectResult()
+            .then((result) => {
+                if (result && result.user) {
+                    console.log('Redirect result received:', result.user.email);
+                    return result.user.getIdToken().then(idToken => {
+                        return fetch('/sessionLogin', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ idToken })
+                        });
+                    });
+                }
+            })
+            .then(res => {
+                if (res && res.ok) {
+                    return res.json();
+                }
+            })
+            .then(data => {
+                if (data && data.status === 'success') {
+                    showAlert('Welcome! Redirecting to dashboard...', 'success');
+                    setTimeout(() => { window.location.href = data.redirect || '{{ url_for("index") }}'; }, 1000);
+                } else if (data && data.status === '2fa_required') {
+                    showAlert(data.message || 'Two-factor authentication required. A verification code has been sent to your email. Redirecting...', 'info');
+                    setTimeout(() => { window.location.href = data.redirect || '/two_factor'; }, 1500);
+                }
+            })
+            .catch(err => {
+                console.error('Redirect result error:', err);
+            });
+
+        // Monitor auth state
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                console.log('User is signed in:', user.email);
+            }
+        });
+
+        // Toggle password visibility
+        function setupPasswordToggle() {
+            const toggleBtn = document.getElementById('toggle-password-btn');
+            const passwordField = document.getElementById('password');
+            
+            if (toggleBtn && passwordField) {
+                toggleBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const icon = toggleBtn.querySelector('i');
+                    if (passwordField.type === 'password') {
+                        passwordField.type = 'text';
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                    } else {
+                        passwordField.type = 'password';
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                    }
+                });
+            }
+        }
+
+        // Initialize email validation on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEmailValidation();
+            setupPasswordToggle();
+            
+            // Setup password strength checking for login
+            const passwordField = document.getElementById('password');
+            if (passwordField) {
+                passwordField.addEventListener('input', function() {
+                    checkLoginPasswordStrength(this.value);
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>
+

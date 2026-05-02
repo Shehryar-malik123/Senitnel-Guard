@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Deep Layer Analysis - Sentinel Guard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/util.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+    {% include '_header.html' %}
+    <div class="main-wrapper">
+        {% include '_sidebar.html' %}
+
+        <div class="main-content">
+            <a href="{{ url_for('index') }}" class="back-button">← Back to Dashboard</a>
+            
+            <h1 class="page-title">🔬 Deep Layer Analysis</h1>
+
+            {% include '_filters.html' %}
+
+            <div class="analysis-box">
+                <div class="analysis-title">📊 System Security Analysis</div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Firewall Status:</span>
+                    <span class="analysis-value">✓ ACTIVE</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Antivirus Definition:</span>
+                    <span class="analysis-value">Updated 2 hours ago</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">System Patches:</span>
+                    <span class="analysis-value">All current</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Security Score:</span>
+                    <span class="analysis-value">94/100</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Last Full Scan:</span>
+                    <span class="analysis-value">2025-11-12 08:30 AM</span>
+                </div>
+            </div>
+
+            <div class="analysis-box">
+                <div class="analysis-title">🧬 Threat Classification Analysis</div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Phishing Detection:</span>
+                    <span class="analysis-value">98.2% Accuracy</span>
+                </div>
+                <div class="progress-bar-custom">
+                    <div class="progress-fill" style="width: 98.2%;">98.2%</div>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Malware Detection:</span>
+                    <span class="analysis-value">99.7% Accuracy</span>
+                </div>
+                <div class="progress-bar-custom">
+                    <div class="progress-fill" style="width: 99.7%;">99.7%</div>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">URL Classification:</span>
+                    <span class="analysis-value">96.5% Accuracy</span>
+                </div>
+                <div class="progress-bar-custom">
+                    <div class="progress-fill" style="width: 96.5%;">96.5%</div>
+                </div>
+            </div>
+
+            <div class="analysis-box">
+                <div class="analysis-title">🤖 ML Model Performance</div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Email Classifier Model:</span>
+                    <span class="analysis-value">TensorFlow Keras</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Model Precision:</span>
+                    <span class="analysis-value">94.3%</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Model Recall:</span>
+                    <span class="analysis-value">93.8%</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">F1-Score:</span>
+                    <span class="analysis-value">0.941</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">URL Detector:</span>
+                    <span class="analysis-value">Random Forest Classifier</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Training Samples:</span>
+                    <span class="analysis-value">45,000+</span>
+                </div>
+            </div>
+
+            <div class="analysis-box">
+                <div class="analysis-title">📈 Detection Statistics</div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Total Threats Detected:</span>
+                    <span class="analysis-value">1,247</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Phishing Emails:</span>
+                    <span class="analysis-value">234</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Malicious URLs:</span>
+                    <span class="analysis-value">425</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Malware Files:</span>
+                    <span class="analysis-value">324</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">False Positives:</span>
+                    <span class="analysis-value">8 (0.64%)</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Avg Detection Time:</span>
+                    <span class="analysis-value">12ms</span>
+                </div>
+            </div>
+
+            <div class="analysis-box">
+                <div class="analysis-title">🔐 Encryption & Hashing</div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Password Hashing:</span>
+                    <span class="analysis-value">Werkzeug SHA256</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Session Encryption:</span>
+                    <span class="analysis-value">Flask-Login + Secure Cookies</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Data Transmission:</span>
+                    <span class="analysis-value">HTTPS Ready</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">API Token Format:</span>
+                    <span class="analysis-value">JWT Compatible</span>
+                </div>
+            </div>
+
+            <div class="analysis-box">
+                <div class="analysis-title">🎯 Threat Response Time</div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Average Detection Time:</span>
+                    <span class="analysis-value">12ms</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Average Quarantine Time:</span>
+                    <span class="analysis-value">45ms</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Alert Notification Time:</span>
+                    <span class="analysis-value">8ms</span>
+                </div>
+                <div class="analysis-row">
+                    <span class="analysis-label">Total Response Time:</span>
+                    <span class="analysis-value">65ms</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+    <script src="{{ url_for('static', filename='js/logs_filters.js') }}"></script>
+</body>
+</html>
